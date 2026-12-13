@@ -1,0 +1,43 @@
+import { createBrowserRouter, Navigate } from "react-router-dom";
+import { LandingPage } from "../pages/LandingPage";
+import { LoginPage } from "../pages/LoginPage";
+import { PersonalRegisterPage } from "../pages/PersonalRegisterPage";
+import { BusinessRegisterPage } from "../pages/BusinessRegisterPage";
+import { ForgotPasswordPage } from "../pages/ForgotPasswordPage";
+import { AcceptInvitePage } from "../pages/AcceptInvitePage";
+import { AppShell } from "../layouts/AppShell";
+import { DashboardPage } from "../pages/DashboardPage";
+import { ProjectsPage } from "../pages/ProjectsPage";
+import { ProjectBoardPage } from "../pages/ProjectBoardPage";
+import { MyTasksPage } from "../pages/MyTasksPage";
+import { MembersPage } from "../pages/MembersPage";
+import { NotificationsPage } from "../pages/NotificationsPage";
+import { SettingsPage } from "../pages/SettingsPage";
+import { ReportsPage } from "../pages/ReportsPage";
+import { AiPage } from "../pages/AiPage";
+
+export const router = createBrowserRouter([
+  { path: "/", element: <LandingPage /> },
+  { path: "/login", element: <LoginPage /> },
+  { path: "/register", element: <PersonalRegisterPage /> },
+  { path: "/register/business", element: <BusinessRegisterPage /> },
+  { path: "/forgot-password", element: <ForgotPasswordPage /> },
+  { path: "/accept-invite", element: <AcceptInvitePage /> },
+  {
+    path: "/app",
+    element: <AppShell />,
+    children: [
+      { index: true, element: <Navigate to="/app/dashboard" replace /> },
+      { path: "dashboard", element: <DashboardPage /> },
+      { path: "projects", element: <ProjectsPage /> },
+      { path: "projects/:projectId", element: <ProjectBoardPage /> },
+      { path: "my-tasks", element: <MyTasksPage /> },
+      { path: "members", element: <MembersPage /> },
+      { path: "notifications", element: <NotificationsPage /> },
+      { path: "reports", element: <ReportsPage /> },
+      { path: "ai", element: <AiPage /> },
+      { path: "settings", element: <SettingsPage /> },
+    ],
+  },
+  { path: "*", element: <Navigate to="/" replace /> },
+]);
