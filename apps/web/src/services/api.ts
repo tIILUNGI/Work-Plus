@@ -61,6 +61,12 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     const json = await res.json().catch(() => null);
     if (!json || !json.success) {
       const e = json?.error;
+      // Se a API real respondeu erro de servidor (ex.: DB/env não configurado em produção),
+      // ativa fallback demo para manter o produto utilizável.
+      if (res.status >= 500) {
+        setDemoMode(true);
+        return demoRequest<T>(path, init);
+      }
       throw new ApiRequestError(res.status, e?.code ?? "REQUEST_FAILED", e?.message ?? "O pedido falhou", e?.details);
     }
     return json.data as T;
