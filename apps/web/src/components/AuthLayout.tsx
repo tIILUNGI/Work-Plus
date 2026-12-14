@@ -33,17 +33,29 @@ export function AuthLayout({
             </Link>
           </div>
 
-          <div className="relative max-w-[520px]">
-            <h2 className="text-[38px] font-bold leading-[1.03] tracking-[-0.04em] text-white xl:text-[44px]">
-              {t("auth.brand.title1")}
-              <br />
-              <span className="bg-gradient-to-r from-aqua-300 via-[#6f8bff] to-iris-400 bg-clip-text text-transparent">
-                {t("auth.brand.title2")}
-              </span>
-            </h2>
-            <p className="mt-5 max-w-[380px] text-[13.5px] leading-[1.85] text-white/40">
-              {t("auth.brand.body")}
-            </p>
+          <div className="relative max-w-[560px]">
+            <div className="overflow-hidden rounded-[28px] border border-white/10 bg-white/[0.03] shadow-[0_30px_80px_-40px_rgba(0,0,0,0.8)] ring-1 ring-white/[0.06]">
+              <video
+                src="/media/workplus-login.mp4"
+                autoPlay
+                loop
+                muted
+                playsInline
+                className="block h-auto w-full"
+              />
+            </div>
+            <div className="mt-8">
+              <h2 className="text-[34px] font-bold leading-[1.05] tracking-[-0.04em] text-white xl:text-[40px]">
+                {t("auth.brand.title1")}
+                <br />
+                <span className="bg-gradient-to-r from-aqua-300 via-[#6f8bff] to-iris-400 bg-clip-text text-transparent">
+                  {t("auth.brand.title2")}
+                </span>
+              </h2>
+              <p className="mt-4 max-w-[380px] text-[13.5px] leading-[1.85] text-white/40">
+                {t("auth.brand.body")}
+              </p>
+            </div>
           </div>
 
           <div className="relative text-[10px] font-semibold uppercase tracking-[0.3em] text-white/20">
