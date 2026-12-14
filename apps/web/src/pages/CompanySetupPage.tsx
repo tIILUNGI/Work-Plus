@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { useAuthStore } from "../stores/auth";
 import { useT } from "../i18n";
+import { usePrefs } from "../stores/prefs";
 import { api, ApiRequestError } from "../services/api";
 import { Badge, Card, Progress, cn } from "../components/ui";
 import {
@@ -57,8 +58,10 @@ const EMPTY_PROFILE = {
   phone: "",
   address: "",
   city: "",
+  state: "",
   country: "",
   countryCode: "",
+  language: "pt",
   description: "",
 };
 
@@ -109,6 +112,8 @@ export function CompanySetupPage() {
           city: company.city ?? "",
           country: company.country ?? "",
           countryCode: (company as any).countryCode ?? getCountryByName(company.country)?.code ?? "",
+          state: (company as any).state ?? "",
+          language: (company as any).language ?? getCountryByName(company.country)?.language ?? "pt",
           description: company.description ?? "",
         });
         setDepartments(
@@ -396,7 +401,9 @@ export function CompanySetupPage() {
                       const nextDial = c?.dial ?? "";
                       const curPhone = String(p.phone || "").trim();
                       const shouldReplace = !curPhone || curPhone === prevDial || curPhone === prevDial + " ";
-                      return { ...p, countryCode: c?.code ?? "", country: c?.name ?? "", phone: shouldReplace ? (nextDial ? nextDial + " " : "") : p.phone };
+                      const lang = (c?.language === "pt" ? "pt" : "en") as "pt" | "en";
+                      usePrefs.getState().setLang(lang);
+                      return { ...p, countryCode: c?.code ?? "", country: c?.name ?? "", phone: shouldReplace ? (nextDial ? nextDial + " " : "") : p.phone, language: c?.language ?? p.language ?? "pt", state: "" };
                     });
                   }}
                 >
@@ -404,6 +411,28 @@ export function CompanySetupPage() {
                   {COUNTRIES.map((c) => (
                     <option key={c.code} value={c.code}>{c.name} ({c.dial})</option>
                   ))}
+                </select>
+              </label>
+              <label className="block">
+                <span className="label">{t("company.field.state")}</span>
+                {((getCountryByCode((profile as any).countryCode)?.states?.length ?? 0) > 0) ? (
+                  <select className="select" value={(profile as any).state ?? ""} onChange={(e) => setProfile((p: any) => ({ ...p, state: e.target.value }))}>
+                    <option value="">{t("company.field.statePh")}</option>
+                    {(getCountryByCode((profile as any).countryCode)?.states ?? []).map((st) => (
+                      <option key={st} value={st}>{st}</option>
+                    ))}
+                  </select>
+                ) : (
+                  <input className="input" value={(profile as any).state ?? ""} onChange={(e) => setProfile((p: any) => ({ ...p, state: e.target.value }))} placeholder={t("company.field.statePh")} />
+                )}
+              </label>
+              <label className="block">
+                <span className="label">{t("company.field.language")}</span>
+                <select className="select" value={(profile as any).language ?? "pt"} onChange={(e) => setProfile((p: any) => ({ ...p, language: e.target.value }))}>
+                  <option value="pt">Português</option>
+                  <option value="en">English</option>
+                  <option value="es">Español</option>
+                  <option value="fr">Français</option>
                 </select>
               </label>
               <label className="block sm:col-span-2">

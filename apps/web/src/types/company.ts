@@ -8,8 +8,10 @@ export type CompanyProfile = {
   phone: string;
   address: string;
   city: string;
+  state?: string;
   country: string;
   countryCode?: string;
+  language?: string;
   description: string;
   configured: boolean;
   stats?: {
