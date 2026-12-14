@@ -507,7 +507,6 @@ export function LandingPage() {
     <div className="min-h-screen bg-paper-100 font-sans text-slateink-900 antialiased">
       {/* ------------------------------- HERO ------------------------------- */}
       <section className="relative overflow-hidden bg-night-800">
-        <div className="pointer-events-none absolute inset-0 bg-grid opacity-[0.32]" />
         <div className="pointer-events-none absolute left-1/2 top-[-20%] h-[620px] w-[980px] -translate-x-1/2 rounded-full bg-iris-600/[0.16] blur-[160px]" />
         <div className="pointer-events-none absolute right-[-8%] top-[12%] h-[420px] w-[420px] rounded-full bg-brand-500/15 blur-[140px]" />
 
@@ -711,7 +710,6 @@ export function LandingPage() {
       <section className="bg-white pb-20 sm:pb-24">
         <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
           <div className="relative overflow-hidden rounded-[30px] bg-night-800 px-6 py-14 text-center sm:px-12 sm:py-16">
-            <div className="pointer-events-none absolute inset-0 bg-grid opacity-40" />
             <div className="pointer-events-none absolute left-1/2 top-[-40%] h-[360px] w-[640px] -translate-x-1/2 rounded-full bg-iris-600/35 blur-[120px]" />
 
             <div className="relative">

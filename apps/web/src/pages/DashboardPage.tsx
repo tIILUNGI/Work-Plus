@@ -49,7 +49,8 @@ type Task = {
 type Project = { id: string; name: string; description: string | null; type: string; status: string; priority: string; dueDate: string | null };
 
 export function DashboardPage() {
-  const { t, locale } = useT();
+  const { t, locale, lang } = useT();
+  const isPt = lang === "pt";
   function formatDate(value: string | null) {
     if (!value) return t("dash.noDue");
     const d = new Date(value);
@@ -371,7 +372,7 @@ export function DashboardPage() {
               <span className="text-[11.5px] font-medium text-white/80">{ws?.name}</span>
             </div>
             <p className="mt-2 text-[11px] leading-relaxed text-white/40">
-              {t("dash.demoNote")}
+              {isPt ? "Tudo pronto para organizar o trabalho da sua equipa." : "Everything is ready to organize your team's work."}
             </p>
           </div>
         </Card>

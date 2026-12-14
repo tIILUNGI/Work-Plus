@@ -53,7 +53,6 @@ export function AiPage() {
       />
 
       <div className="relative overflow-hidden rounded-3xl border border-brand-400/20 bg-gradient-to-br from-brand-600/90 via-brand-700/80 to-ink-900 p-6 shadow-glow sm:p-8">
-        <div className="pointer-events-none absolute inset-0 bg-grid opacity-20" />
         <div className="pointer-events-none absolute -right-12 -top-16 h-64 w-64 rounded-full bg-mint-400/20 blur-[90px]" />
         <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="max-w-xl">

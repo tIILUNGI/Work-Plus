@@ -24,7 +24,6 @@ export function AuthLayout({
   const setLang = usePrefs((s) => s.setLang);
   return (
     <div className="relative min-h-screen overflow-hidden bg-night-800 text-white">
-      <div className="pointer-events-none absolute inset-0 bg-grid opacity-[0.3]" />
       <div className="pointer-events-none absolute -left-32 top-[-12%] h-[520px] w-[520px] rounded-full bg-iris-600/20 blur-[140px]" />
       <div className="pointer-events-none absolute -right-24 bottom-[-18%] h-[460px] w-[460px] rounded-full bg-aqua-500/12 blur-[130px]" />
 

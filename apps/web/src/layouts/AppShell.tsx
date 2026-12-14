@@ -18,7 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { useAuthStore } from "../stores/auth";
-import { api, isDemoMode } from "../services/api";
+import { api } from "../services/api";
 import { WorkPlusLogo } from "../components/Logo";
 import { Avatar, Badge, StatusPill, cn } from "../components/ui";
 import { usePrefs } from "../stores/prefs";
@@ -58,7 +58,6 @@ export function AppShell() {
   const [query, setQuery] = useState("");
   const [projects, setProjects] = useState<Project[]>([]);
   const [unread, setUnread] = useState(0);
-  const [bannerOpen, setBannerOpen] = useState(true);
 
   const ws = workspaces.find((w) => w.isDefault) ?? workspaces[0];
   const activeLabel =
@@ -153,7 +152,6 @@ export function AppShell() {
   if (!user) return <Navigate to="/login" replace />;
 
   const activeWorkspace = workspaces.find((w) => w.isDefault) ?? workspaces[0];
-  const showDemo = isDemoMode() || !(window as unknown as { __WORKPLUS_API_OK__?: boolean }).__WORKPLUS_API_OK__;
 
   return (
     <div className="app-shell min-h-screen bg-[var(--bg)] text-[var(--text)]">
@@ -312,15 +310,7 @@ export function AppShell() {
                 >
                   {theme === "dark" ? t("shell.light") : t("shell.dark")}
                 </button>
-                {showDemo && (
-                  <span
-                    className="hidden items-center gap-1.5 rounded-full border border-amber-400/20 bg-amber-400/[0.07] px-2.5 py-1 text-[10px] font-medium text-amber-200/80 md:inline-flex"
-                    title={t("shell.demoTitle")}
-                  >
-                    <span className="h-1.5 w-1.5 rounded-full bg-amber-300" />
-                    {t("shell.demo")}
-                  </span>
-                )}
+
                 <Link
                   to="/app/notifications"
                   className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.025] text-white/50 transition hover:bg-white/[0.07] hover:text-white"
@@ -346,23 +336,7 @@ export function AppShell() {
           </header>
 
           <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-            {showDemo && bannerOpen && (
-              <div className="mb-6 flex items-start gap-3 rounded-xl border border-amber-400/15 bg-amber-400/[0.055] px-3.5 py-2.5">
-                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-400/15 text-[10px] font-bold text-amber-200">
-                  !
-                </span>
-                <p className="flex-1 text-[11.5px] leading-relaxed text-amber-100/70">
-                  <span className="font-semibold text-amber-100/90">{t("shell.demoBannerTitle")}</span> {t("shell.demoBannerBody")}
-                </p>
-                <button
-                  onClick={() => setBannerOpen(false)}
-                  className="mt-0.5 text-amber-200/40 transition hover:text-amber-100"
-                  aria-label={t("common.close")}
-                >
-                  <X size={14} />
-                </button>
-              </div>
-            )}
+
             <Outlet />
           </main>
         </div>

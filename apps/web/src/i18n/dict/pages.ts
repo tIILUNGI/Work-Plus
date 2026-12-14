@@ -49,7 +49,7 @@ const pt: Record<string, string> = {
   "dash.stepTask": "Adicionar tarefas",
   "dash.stepInvite": "Convidar a equipa",
   "dash.stepKanban": "Acompanhar no Kanban",
-  "dash.demoNote": "Está no modo demonstração local. Pode explorar tudo livremente.",
+  "dash.demoNote": "Tudo pronto para organizar o trabalho da sua equipa.",
   "dash.noDue": "Sem prazo",
 
   "projects.title": "Projetos",
@@ -133,7 +133,7 @@ const en: Record<string, string> = {
   "dash.stepTask": "Add tasks",
   "dash.stepInvite": "Invite the team",
   "dash.stepKanban": "Track on Kanban",
-  "dash.demoNote": "You're in local demo mode. Feel free to explore everything.",
+  "dash.demoNote": "Everything is ready to organize your team's work.",
   "dash.noDue": "No due date",
 
   "projects.title": "Projects",

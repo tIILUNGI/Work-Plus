@@ -38,11 +38,6 @@ export function LoginPage() {
     void signIn(email, password);
   }
 
-  function useDemoAccount() {
-    setEmail("owner@workplus.demo");
-    setPassword("Demo@12345");
-    void signIn("owner@workplus.demo", "Demo@12345");
-  }
 
   return (
     <AuthLayout
@@ -112,15 +107,6 @@ export function LoginPage() {
         <button disabled={loading} type="submit" className="btn-primary h-11 w-full">
           {loading ? t("auth.login.loading") : t("auth.login.submit")}
           {!loading && <ArrowRight size={16} />}
-        </button>
-
-        <button
-          type="button"
-          onClick={useDemoAccount}
-          disabled={loading}
-          className="mx-auto block text-[11.5px] font-medium text-white/35 transition hover:text-iris-300"
-        >
-          {t("auth.login.demo")}
         </button>
       </form>
     </AuthLayout>

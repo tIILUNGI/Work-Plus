@@ -209,17 +209,14 @@ export function SettingsPage() {
         </Card>
 
         <Card className="p-5">
-          <SectionHeading title={t("settings.demo")} hint={t("settings.demoHint")} icon={RefreshCw} />
+          <SectionHeading title={isPt ? "Sessão" : "Session"} hint={isPt ? "Gerir a sua sessão neste dispositivo" : "Manage your session on this device"} icon={LogOut} />
           <p className="mt-4 text-[12.5px] leading-relaxed text-white/50">
             {isPt
-              ? "Está a usar o modo demo: a autenticação e os dados são simulados no navegador através de localStorage. Para persistência real, configure DATABASE_URL e execute as migrações."
-              : "You are using demo mode: authentication and data are simulated in the browser via localStorage. For real persistence, configure DATABASE_URL and run migrations."}
+              ? "Pode terminar a sessão neste dispositivo a qualquer momento. Os seus dados permanecem associados à sua conta."
+              : "You can sign out on this device at any time. Your data remains associated with your account."}
           </p>
 
           <div className="mt-5 flex flex-col gap-2 sm:flex-row">
-            <button onClick={resetDemo} disabled={resetting} className="btn-soft flex-1">
-              <Trash2 size={14} /> {t("settings.resetDemo")}
-            </button>
             <button
               onClick={async () => {
                 await logout();
