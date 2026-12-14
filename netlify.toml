@@ -1,25 +1,9 @@
 [build]
-  command = "npm run build"
+  command = "npm run build -w @workpulse/web"
   publish = "apps/web/dist"
-  functions = "netlify/functions"
 
 [build.environment]
   NODE_VERSION = "20"
-
-[dev]
-  command = "npm run dev -w @workpulse/web"
-  targetPort = 5173
-  port = 8888
-  autoLaunch = false
-
-[functions]
-  node_bundler = "esbuild"
-  external_node_modules = ["@neondatabase/serverless", "ws"]
-
-[[redirects]]
-  from = "/api/*"
-  to = "/.netlify/functions/api/:splat"
-  status = 200
 
 [[redirects]]
   from = "/*"

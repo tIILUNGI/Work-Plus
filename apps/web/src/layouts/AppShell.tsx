@@ -12,6 +12,7 @@ import {
   LogOut,
   Megaphone,
   Menu,
+  MessageCircle,
   Moon,
   Search,
   Settings,
@@ -26,24 +27,26 @@ import { WorkPlusLogo } from "../components/Logo";
 import { Avatar, Badge, StatusPill, cn } from "../components/ui";
 import { usePrefs } from "../stores/prefs";
 import { useT } from "../i18n";
+import { getAccess } from "../lib/access";
 
 type Project = { id: string; name: string; type: string };
 
 const sectionDefs = [
   { labelKey: "nav.main", items: [
-    { to: "/app/dashboard", labelKey: "nav.dashboard", icon: LayoutDashboard },
-    { to: "/app/projects", labelKey: "nav.projects", icon: FolderKanban },
-    { to: "/app/my-tasks", labelKey: "nav.myTasks", icon: ListChecks },
+    { to: "/app/dashboard", labelKey: "nav.dashboard", icon: LayoutDashboard, access: "all" as const },
+    { to: "/app/projects", labelKey: "nav.projects", icon: FolderKanban, access: "all" as const },
+    { to: "/app/my-tasks", labelKey: "nav.myTasks", icon: ListChecks, access: "all" as const },
   ]},
   { labelKey: "nav.collab", items: [
-    { to: "/app/company", labelKey: "nav.company", icon: Building2 },
-    { to: "/app/members", labelKey: "nav.members", icon: Users },
-    { to: "/app/communication", labelKey: "nav.communication", icon: Megaphone },
-    { to: "/app/notifications", labelKey: "nav.notifications", icon: Bell },
+    { to: "/app/company", labelKey: "nav.company", icon: Building2, access: "company" as const },
+    { to: "/app/members", labelKey: "nav.members", icon: Users, access: "members" as const },
+    { to: "/app/communication", labelKey: "nav.communication", icon: Megaphone, access: "communication" as const },
+    { to: "/app/chat", labelKey: "nav.chat", icon: MessageCircle, access: "chat" as const },
+    { to: "/app/notifications", labelKey: "nav.notifications", icon: Bell, access: "all" as const },
   ]},
   { labelKey: "nav.insights", items: [
-    { to: "/app/reports", labelKey: "nav.reports", icon: BarChart3 },
-    { to: "/app/ai", labelKey: "nav.ai", icon: Sparkles },
+    { to: "/app/reports", labelKey: "nav.reports", icon: BarChart3, access: "reports" as const },
+    { to: "/app/ai", labelKey: "nav.ai", icon: Sparkles, access: "ai" as const },
   ]},
 ];
 
@@ -54,8 +57,6 @@ export function AppShell() {
   const setLang = usePrefs((st) => st.setLang);
   const theme = usePrefs((st) => st.theme);
   const toggleTheme = usePrefs((st) => st.toggleTheme);
-  const sections = sectionDefs.map((sec) => ({ label: t(sec.labelKey), items: sec.items.map((it) => ({ ...it, label: t(it.labelKey) })) }));
-  const flatNav = sections.flatMap((sec) => sec.items);
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -65,6 +66,25 @@ export function AppShell() {
   const [unread, setUnread] = useState(0);
 
   const ws = workspaces.find((w) => w.isDefault) ?? workspaces[0];
+  const access = getAccess(ws);
+
+  const allowed = (key: string) => {
+    if (key === "company") return access.canSeeCompany;
+    if (key === "members") return access.canSeeMembers;
+    if (key === "communication") return access.canSeeCommunication;
+    if (key === "chat") return access.canSeeChat;
+    if (key === "reports") return access.canSeeReports;
+    if (key === "ai") return access.canSeeAi;
+    return true;
+  };
+
+  const sections = sectionDefs
+    .map((sec) => ({
+      label: t(sec.labelKey),
+      items: sec.items.filter((it) => allowed(it.access)).map((it) => ({ ...it, label: t(it.labelKey) })),
+    }))
+    .filter((sec) => sec.items.length > 0);
+  const flatNav = sections.flatMap((sec) => sec.items);
   const activeLabel =
     flatNav.find(
       (n) => location.pathname === n.to || (n.to !== "/app/dashboard" && location.pathname.startsWith(`${n.to}/`)),
@@ -156,7 +176,7 @@ export function AppShell() {
 
   if (!user) return <Navigate to="/login" replace />;
 
-  const activeWorkspace = workspaces.find((w) => w.isDefault) ?? workspaces[0];
+  
 
   return (
     <div className="app-shell min-h-screen bg-[var(--bg)] text-[var(--text)]">
@@ -197,15 +217,15 @@ export function AppShell() {
               </span>
               <div className="min-w-0 flex-1">
                 <div className="truncate text-[12.5px] font-semibold text-white/85">
-                  {activeWorkspace?.name ?? t("shell.workspace")}
+                  {ws?.name ?? t("shell.workspace")}
                 </div>
                 <div className="mt-0.5 flex items-center gap-1.5">
                   <span className="text-[10px] text-white/35">
-                    {activeWorkspace?.type === "ORGANIZATION" ? t("common.organization") : t("common.personal")}
+                    {ws?.type === "ORGANIZATION" ? t("common.organization") : t("common.personal")}
                   </span>
                   <span className="text-white/15">·</span>
                   <span className="text-[10px] font-medium uppercase tracking-wide text-brand-300/80">
-                    {activeWorkspace?.role ?? ""}
+                    {ws?.role ?? ""}
                   </span>
                 </div>
               </div>
@@ -278,7 +298,7 @@ export function AppShell() {
               </button>
 
               <div className="hidden items-center gap-1.5 text-[12px] text-white/35 md:flex">
-                <span className="max-w-[170px] truncate">{activeWorkspace?.name}</span>
+                <span className="max-w-[170px] truncate">{ws?.name}</span>
                 <ChevronRight size={13} className="text-white/20" />
                 <span className="font-medium text-white/70">{activeLabel}</span>
               </div>
@@ -334,7 +354,7 @@ export function AppShell() {
                     <div className="max-w-[130px] truncate text-[11.5px] font-semibold leading-tight text-white/85">
                       {user.name}
                     </div>
-                    <div className="text-[9.5px] leading-tight text-white/35">{activeWorkspace?.role ?? t("common.member")}</div>
+                    <div className="text-[9.5px] leading-tight text-white/35">{ws?.role ?? t("common.member")}</div>
                   </div>
                 </Link>
               </div>

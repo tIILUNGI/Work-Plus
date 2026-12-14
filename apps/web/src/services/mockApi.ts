@@ -81,6 +81,13 @@ function seed() {
       { id: uid(), userId: ownerId, type:"task.assigned", title:"Bem-vindo ao WORK+", body:"A sua conta está pronta. Configure a empresa e convide a equipa para começar.", data:{}, readAt:null, createdAt: now() }
     ],
     invitations: [],
+    chats: [
+      { id: uid(), workspaceId: wsId, type: "general", name: "Geral", departmentId: null, memberIds: [ownerId, managerId, memberId], createdAt: now(), updatedAt: now() },
+      { id: uid(), workspaceId: wsId, type: "department", name: "Produto", departmentId: null, memberIds: [ownerId, managerId], createdAt: now(), updatedAt: now() },
+      { id: uid(), workspaceId: wsId, type: "department", name: "Engenharia", departmentId: null, memberIds: [memberId], createdAt: now(), updatedAt: now() },
+      { id: uid(), workspaceId: wsId, type: "department", name: "Opera??es", departmentId: null, memberIds: [ownerId], createdAt: now(), updatedAt: now() },
+    ],
+    chatMessages: [],
   };
 }
 
@@ -90,7 +97,7 @@ function seed() {
  */
 function upgrade(db: Any) {
   let changed = false;
-  for (const key of ["companyProfiles", "departments", "announcements", "announcementComments", "invitations"]) {
+  for (const key of ["companyProfiles", "departments", "announcements", "announcementComments", "invitations", "chats", "chatMessages"]) {
     if (!Array.isArray(db[key])) { db[key] = []; changed = true; }
   }
   if (!Array.isArray(db.notifications)) { db.notifications = []; changed = true; }
@@ -118,6 +125,32 @@ function upgrade(db: Any) {
     changed = true;
   }
 
+
+  // Garante chats base (geral + por departamento) para cada workspace de empresa.
+  for (const ws of db.workspaces ?? []) {
+    if (ws.type !== "ORGANIZATION") continue;
+    const wsMembers = (db.memberships ?? []).filter((m: Any) => m.workspaceId === ws.id);
+    const memberIds = wsMembers.map((m: Any) => m.userId);
+    if (!db.chats.some((c: Any) => c.workspaceId === ws.id && c.type === "general")) {
+      db.chats.push({ id: uid(), workspaceId: ws.id, type: "general", name: "Geral", departmentId: null, memberIds, createdAt: now(), updatedAt: now() });
+      changed = true;
+    } else {
+      const g = db.chats.find((c: Any) => c.workspaceId === ws.id && c.type === "general");
+      if (g && (!Array.isArray(g.memberIds) || g.memberIds.length === 0)) { g.memberIds = memberIds; changed = true; }
+    }
+    for (const dep of (db.departments ?? []).filter((d: Any) => d.workspaceId === ws.id)) {
+      const existing = db.chats.find((c: Any) => c.workspaceId === ws.id && c.type === "department" && (c.departmentId === dep.id || c.name === dep.name));
+      if (!existing) {
+        const depMemberIds = wsMembers.filter((m: Any) => m.departmentId === dep.id).map((m: Any) => m.userId);
+        const ids = depMemberIds.length ? depMemberIds : (dep.headUserId ? [dep.headUserId] : memberIds);
+        db.chats.push({ id: uid(), workspaceId: ws.id, type: "department", name: dep.name, departmentId: dep.id, memberIds: ids, createdAt: now(), updatedAt: now() });
+        changed = true;
+      } else {
+        if (!existing.departmentId) { existing.departmentId = dep.id; changed = true; }
+        if (existing.name !== dep.name) { existing.name = dep.name; changed = true; }
+      }
+    }
+  }
   // Dados iniciais ricos para o espaço de demonstração (empresa, equipas e comunicados).
   if (seeded && !db.departments.some((d: Any) => d.workspaceId === seeded.id)) {
     const owner = db.memberships.find((m: Any) => m.workspaceId === seeded.id && m.role === "OWNER");
@@ -504,6 +537,76 @@ export async function mockRequest<T>(path: string, init?: RequestInit): Promise<
   if (seg[0]==="tasks" && seg[2]==="assign" && method==="POST") { const t=db.tasks.find((x:Any)=>x.id===seg[1]); if(!t) err("Tarefa não encontrada"); const role=roleFor(db,t.workspaceId,u.id); if(!canAssign(role,u.id,body.userId)) { const e:any=new Error("Não tem permissão para atribuir tarefas a outros utilizadores"); e.status=403; e.code="FORBIDDEN"; throw e; } t.assigneeUserId=body.userId; t.updatedAt=now(); save(db); return ok(t); }
   if (seg[0]==="tasks" && method==="PATCH") { const t=db.tasks.find((x:Any)=>x.id===seg[1]); if(!t) err("Tarefa não encontrada"); Object.assign(t, body, {updatedAt:now()}); save(db); return ok(t); }
   if (seg[0]==="tasks" && seg[2]==="comments") { return ok([]); }
+
+  // chat
+  if (seg[0]==="workspaces" && seg[2]==="chats" && seg.length===3 && method==="GET") {
+    const wsId = seg[1] ?? "";
+    const uidMe = u?.id ?? "";
+    if (!db.memberships.some((m:Any)=>m.workspaceId===wsId && m.userId===uidMe)) err("Sem acesso");
+    const myMembership = db.memberships.find((m:Any)=>m.workspaceId===wsId && m.userId===uidMe);
+    const myDep = myMembership?.departmentId ?? null;
+    const role = roleFor(db, wsId, uidMe);
+    const list = (db.chats||[]).filter((c:Any)=>c.workspaceId===wsId).filter((c:Any)=>{
+      if (c.type === "general") return true;
+      if (c.type === "direct") return Array.isArray(c.memberIds) && c.memberIds.includes(uidMe);
+      if (c.type === "department") {
+        if (["OWNER","ADMIN","MANAGER"].includes(role)) return true;
+        return c.departmentId && myDep && c.departmentId === myDep;
+      }
+      return false;
+    }).map((c:Any)=>{
+      const last = (db.chatMessages||[]).filter((m:Any)=>m.chatId===c.id).sort((a:Any,b:Any)=>String(b.createdAt).localeCompare(String(a.createdAt)))[0] || null;
+      let displayName = c.name;
+      if (c.type === "direct") {
+        const otherId = (c.memberIds||[]).find((id:string)=>id!==uidMe);
+        const other = db.memberships.find((m:Any)=>m.workspaceId===wsId && m.userId===otherId) || db.users.find((x:Any)=>x.id===otherId);
+        displayName = other?.name || displayName || "Conversa";
+      }
+      return { ...c, displayName, lastMessage: last ? { body: last.body, authorName: last.authorName, createdAt: last.createdAt } : null };
+    }).sort((a:Any,b:Any)=>{
+      const ta = a.lastMessage?.createdAt || a.updatedAt || a.createdAt || "";
+      const tb = b.lastMessage?.createdAt || b.updatedAt || b.createdAt || "";
+      if (a.type === "general" && b.type !== "general") return -1;
+      if (b.type === "general" && a.type !== "general") return 1;
+      return String(tb).localeCompare(String(ta));
+    });
+    return ok(list);
+  }
+  if (seg[0]==="workspaces" && seg[2]==="chats" && seg[3]==="direct" && method==="POST") {
+    const wsId = seg[1] ?? "";
+    const uidMe = u?.id ?? "";
+    if (!db.memberships.some((m:Any)=>m.workspaceId===wsId && m.userId===uidMe)) err("Sem acesso");
+    const otherId = String(body.memberId || "");
+    if (!otherId) err("Membro obrigatorio");
+    if (otherId === uidMe) err("Nao pode criar conversa consigo mesmo");
+    if (!db.memberships.some((m:Any)=>m.workspaceId===wsId && m.userId===otherId)) err("Membro nao encontrado");
+    let chat = (db.chats||[]).find((c:Any)=>c.workspaceId===wsId && c.type==="direct" && Array.isArray(c.memberIds) && c.memberIds.includes(uidMe) && c.memberIds.includes(otherId) && c.memberIds.length===2);
+    if (!chat) {
+      chat = { id: uid(), workspaceId: wsId, type: "direct", name: "Direct", departmentId: null, memberIds: [uidMe, otherId], createdAt: now(), updatedAt: now() };
+      db.chats.push(chat); save(db);
+    }
+    return ok(chat);
+  }
+  if (seg[0]==="chats" && seg.length===3 && seg[2]==="messages" && method==="GET") {
+    const chat = (db.chats||[]).find((c:Any)=>c.id===seg[1]); if(!chat) err("Chat nao encontrado");
+    const uidMe = u?.id ?? "";
+    if (!db.memberships.some((m:Any)=>m.workspaceId===chat.workspaceId && m.userId===uidMe)) err("Sem acesso");
+    const msgs = (db.chatMessages||[]).filter((m:Any)=>m.chatId===chat.id).sort((a:Any,b:Any)=>String(a.createdAt).localeCompare(String(b.createdAt)));
+    return ok(msgs);
+  }
+  if (seg[0]==="chats" && seg.length===3 && seg[2]==="messages" && method==="POST") {
+    const chat = (db.chats||[]).find((c:Any)=>c.id===seg[1]); if(!chat) err("Chat nao encontrado");
+    const uidMe = u?.id ?? "";
+    if (!db.memberships.some((m:Any)=>m.workspaceId===chat.workspaceId && m.userId===uidMe)) err("Sem acesso");
+    if (chat.type === "direct" && !(chat.memberIds||[]).includes(uidMe)) err("Sem acesso a esta conversa");
+    const bodyText = String(body.body || "").trim();
+    if (!bodyText) err("Mensagem vazia");
+    const msg = { id: uid(), chatId: chat.id, workspaceId: chat.workspaceId, authorId: uidMe, authorName: u?.name ?? "Utilizador", body: bodyText.slice(0, 2000), createdAt: now() };
+    db.chatMessages.push(msg);
+    chat.updatedAt = msg.createdAt;
+    save(db);
+    return ok(msg);
+  }
 
   // AI (test/local assistant based on real workspace data)
   if (seg[0]==="workspaces" && seg[2]==="ai" && method==="POST") {

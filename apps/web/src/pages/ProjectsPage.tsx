@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { api, ApiRequestError } from "../services/api";
 import { useAuthStore } from "../stores/auth";
+import { getAccess } from "../lib/access";
 import { useT } from "../i18n";
 import {
   Badge,
@@ -48,6 +49,7 @@ function formatDate(value: string | null) {
 export function ProjectsPage() {
   const { t } = useT();
   const ws = useAuthStore((s) => s.workspaces.find((w) => w.isDefault) ?? s.workspaces[0]);
+  const access = getAccess(ws);
   const navigate = useNavigate();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);

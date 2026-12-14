@@ -14,10 +14,12 @@ import { MembersPage } from "../pages/MembersPage";
 import { CompanyPage } from "../pages/CompanyPage";
 import { CompanySetupPage } from "../pages/CompanySetupPage";
 import { CommunicationPage } from "../pages/CommunicationPage";
+import { ChatPage } from "../pages/ChatPage";
 import { NotificationsPage } from "../pages/NotificationsPage";
 import { SettingsPage } from "../pages/SettingsPage";
 import { ReportsPage } from "../pages/ReportsPage";
 import { AiPage } from "../pages/AiPage";
+import { RequireAccess } from "../components/RequireAccess";
 
 export const router = createBrowserRouter([
   { path: "/", element: <LandingPage /> },
@@ -35,12 +37,13 @@ export const router = createBrowserRouter([
       { path: "projects", element: <ProjectsPage /> },
       { path: "projects/:projectId", element: <ProjectBoardPage /> },
       { path: "my-tasks", element: <MyTasksPage /> },
-      { path: "members", element: <MembersPage /> },
-      { path: "company", element: <CompanyPage /> },
-      { path: "company/setup", element: <CompanySetupPage /> },
-      { path: "communication", element: <CommunicationPage /> },
+      { path: "members", element: <RequireAccess allow="members"><MembersPage /></RequireAccess> },
+      { path: "company", element: <RequireAccess allow="company"><CompanyPage /></RequireAccess> },
+      { path: "company/setup", element: <RequireAccess allow="companySetup"><CompanySetupPage /></RequireAccess> },
+      { path: "communication", element: <RequireAccess allow="communication"><CommunicationPage /></RequireAccess> },
+      { path: "chat", element: <RequireAccess allow="chat"><ChatPage /></RequireAccess> },
       { path: "notifications", element: <NotificationsPage /> },
-      { path: "reports", element: <ReportsPage /> },
+      { path: "reports", element: <RequireAccess allow="reports"><ReportsPage /></RequireAccess> },
       { path: "ai", element: <AiPage /> },
       { path: "settings", element: <SettingsPage /> },
     ],

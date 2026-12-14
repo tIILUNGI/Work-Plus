@@ -19,6 +19,7 @@ import {
   Users,
 } from "lucide-react";
 import { useAuthStore } from "../stores/auth";
+import { getAccess } from "../lib/access";
 import { useT } from "../i18n";
 import { api, ApiRequestError } from "../services/api";
 import { Avatar, Badge, Card, EmptyState, Modal, PageHeader, Progress, SectionHeading, cn } from "../components/ui";
@@ -46,6 +47,7 @@ const COMPANY_SIZES = ["1-10", "11-50", "51-200", "201-500", "500+"];
 export function CompanyPage() {
   const { t, locale } = useT();
   const ws = useAuthStore((s) => s.workspaces.find((w) => w.isDefault) ?? s.workspaces[0]);
+  const access = getAccess(ws);
   const [params, setParams] = useSearchParams();
   const tab: Tab = params.get("tab") === "departments" ? "departments" : "overview";
   const [company, setCompany] = useState<CompanyProfile>(EMPTY_PROFILE);
@@ -62,7 +64,8 @@ export function CompanyPage() {
 
   const isOrg = ws?.type === "ORGANIZATION";
   const canEditCompany = ["OWNER", "ADMIN"].includes(ws?.role ?? "");
-  const canManageDepartments = ["OWNER", "ADMIN", "MANAGER"].includes(ws?.role ?? "");
+  const canManageDepartments = access.canManageDepartments;
+  const canConfigureCompany = access.canConfigureCompany;
 
   async function load() {
     if (!ws) return;
@@ -164,7 +167,7 @@ export function CompanyPage() {
                 <Pencil size={14} /> {t("company.edit")}
               </button>
             )}
-            {showSetup && (
+            {showSetup && canConfigureCompany && (
               <Link to="/app/company/setup" className="btn-primary">
                 <Settings2 size={15} /> {company.configured ? t("company.continueSetup") : t("company.startSetup")}
               </Link>
@@ -180,7 +183,7 @@ export function CompanyPage() {
         <div className="rounded-xl border border-mint-400/20 bg-mint-500/[0.07] px-4 py-3 text-[12.5px] text-mint-200/90">{notice}</div>
       )}
 
-      {showSetup && (
+      {showSetup && canConfigureCompany && (
         <Card className="overflow-hidden border-brand-400/20 bg-gradient-to-r from-brand-500/[0.12] to-transparent p-5">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">

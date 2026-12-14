@@ -1,0 +1,61 @@
+const pt: Record<string, string> = {
+  "nav.chat": "Chat",
+
+  "access.deniedTitle": "Sem acesso a esta area",
+  "access.deniedDesc": "A sua conta nao tem permissao para ver esta pagina. Se precisar de acesso, fale com um administrador.",
+  "access.back": "Voltar ao painel",
+
+  "chat.kicker": "Mensagens",
+  "chat.title": "Chat da equipa",
+  "chat.subtitle": "Converse com a equipa por canal geral, departamento ou mensagem direta.",
+  "chat.general": "Geral",
+  "chat.departments": "Departamentos",
+  "chat.direct": "Mensagens diretas",
+  "chat.noDepartment": "Sem departamento",
+  "chat.noMessages": "Ainda nao ha mensagens",
+  "chat.noMessagesDesc": "Seja o primeiro a escrever neste canal.",
+  "chat.placeholder": "Escreva uma mensagem...",
+  "chat.send": "Enviar",
+  "chat.newDirect": "Nova conversa",
+  "chat.selectMember": "Escolha um membro",
+  "chat.start": "Iniciar",
+  "chat.emptyTitle": "Escolha uma conversa",
+  "chat.emptyDesc": "Selecione um canal ou crie uma mensagem direta para comecar.",
+  "chat.you": "Voce",
+  "chat.membersCount": "{n} membros",
+  "chat.search": "Pesquisar conversas",
+  "chat.today": "Hoje",
+  "chat.noAccess": "O chat esta disponivel para espacos de trabalho de empresa.",
+};
+
+const en: Record<string, string> = {
+  "nav.chat": "Chat",
+
+  "access.deniedTitle": "You don't have access to this area",
+  "access.deniedDesc": "Your account doesn't have permission to view this page. If you need access, contact an administrator.",
+  "access.back": "Back to dashboard",
+
+  "chat.kicker": "Messages",
+  "chat.title": "Team chat",
+  "chat.subtitle": "Chat with your team in general, department, or direct message channels.",
+  "chat.general": "General",
+  "chat.departments": "Departments",
+  "chat.direct": "Direct messages",
+  "chat.noDepartment": "No department",
+  "chat.noMessages": "No messages yet",
+  "chat.noMessagesDesc": "Be the first to write in this channel.",
+  "chat.placeholder": "Write a message...",
+  "chat.send": "Send",
+  "chat.newDirect": "New conversation",
+  "chat.selectMember": "Choose a member",
+  "chat.start": "Start",
+  "chat.emptyTitle": "Choose a conversation",
+  "chat.emptyDesc": "Select a channel or start a direct message to begin.",
+  "chat.you": "You",
+  "chat.membersCount": "{n} members",
+  "chat.search": "Search conversations",
+  "chat.today": "Today",
+  "chat.noAccess": "Chat is available for company workspaces.",
+};
+
+export default { pt, en } as const;

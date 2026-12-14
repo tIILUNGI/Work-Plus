@@ -608,8 +608,8 @@ export function ProjectBoardPage() {
         </span>
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
-        <div className="min-w-0">
+      <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="min-w-0 overflow-hidden">
           {view === "board" ? (
             <DndContext sensors={sensors} onDragEnd={onDragEnd}>
               <div className="no-scrollbar -mx-1 flex gap-3 overflow-x-auto px-1 pb-2">
@@ -629,7 +629,7 @@ export function ProjectBoardPage() {
           )}
         </div>
 
-        <aside className="space-y-4">
+        <aside className="min-w-0 space-y-4 xl:sticky xl:top-20 xl:self-start">
           <Card className="p-5">
             <SectionHeading title={t("board.overview")} hint={t("board.overviewHint")} />
             <div className="mt-4 flex items-end justify-between">
