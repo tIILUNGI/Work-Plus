@@ -133,8 +133,7 @@ export function NotificationsPage() {
         </div>
       ) : visible.length === 0 ? (
         <EmptyState
-          icon={Bell}
-          title={items.length === 0 ? "Sem notificações" : "Tudo em dia"}
+          title={items.length === 0 ? "Sem notificações" : t("notif.emptyTitle")}
           description={
             items.length === 0
               ? "Quando houver novidades sobre tarefas ou colaboração, aparecem aqui."

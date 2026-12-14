@@ -116,7 +116,6 @@ export function DashboardPage() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           accent
-          icon={ListChecks}
           label={t("dash.assignedToMe")}
           value={personal?.assigned ?? (loading ? "—" : "0")}
           note={
@@ -127,19 +126,16 @@ export function DashboardPage() {
           }
         />
         <StatCard
-          icon={CheckCircle2}
           label={t("dash.completedWs")}
           value={totals?.completed ?? (loading ? "—" : "0")}
           note={t("dash.completionRate", { n: rates?.completionRate ?? 0 })}
         />
         <StatCard
-          icon={Clock3}
           label={t("dash.inProgress")}
           value={totals?.inProgress ?? (loading ? "—" : "0")}
           note={t("dash.pendingTasks", { n: totals?.pending ?? 0 })}
         />
         <StatCard
-          icon={Target}
           label={t("dash.activeProjects")}
           value={totals?.projects ?? (loading ? "—" : "0")}
           note={totals && totals.overdue > 0 ? t("dash.overdueTasks", { n: totals.overdue }) : t("dash.noOverdue")}
@@ -152,7 +148,6 @@ export function DashboardPage() {
           <SectionHeading
             title={t("dash.summary")}
             hint={t("dash.summaryHint")}
-            icon={TrendingUp}
             action={<Badge tone="green" dot>{t("dash.realData")}</Badge>}
           />
 
@@ -212,7 +207,7 @@ export function DashboardPage() {
 
         {/* Completion donut */}
         <Card className="flex flex-col p-5 xl:col-span-4">
-          <SectionHeading title={t("dash.progressTitle")} hint={t("dash.progressHint")} icon={CircleCheck} />
+          <SectionHeading title={t("dash.progressTitle")} hint={t("dash.progressHint")} />
           <div className="flex flex-1 flex-col items-center justify-center py-6">
             <Donut
               value={rates?.completionRate ?? 0}
@@ -246,7 +241,6 @@ export function DashboardPage() {
           <SectionHeading
             title={t("dash.myTasks")}
             hint={t("dash.myTasksHint")}
-            icon={ListChecks}
             action={
               <Link to="/app/my-tasks" className="text-[11px] font-medium text-brand-300 hover:text-brand-200">
                 {t("dash.seeAll")}
@@ -256,7 +250,6 @@ export function DashboardPage() {
           <div className="mt-4 space-y-2">
             {tasks.length === 0 ? (
               <EmptyState
-                icon={CheckCircle2}
                 title={t("dash.noneAssigned")}
                 description={t("dash.noneAssignedDesc")}
               />
@@ -297,7 +290,6 @@ export function DashboardPage() {
           <SectionHeading
             title={t("dash.recentProjects")}
             hint={t("dash.recentProjectsHint")}
-            icon={FolderKanban}
             action={
               <Link to="/app/projects" className="text-[11px] font-medium text-brand-300 hover:text-brand-200">
                 {t("dash.manage")}
@@ -307,7 +299,6 @@ export function DashboardPage() {
           <div className="mt-4 space-y-2">
             {projects.length === 0 ? (
               <EmptyState
-                icon={FolderKanban}
                 title={t("dash.noProjects")}
                 description={t("dash.noProjectsDesc")}
                 action={
@@ -341,7 +332,7 @@ export function DashboardPage() {
 
         {/* Next steps */}
         <Card className="p-5 xl:col-span-3">
-          <SectionHeading title={t("dash.nextSteps")} hint={t("dash.nextStepsHint")} icon={Target} />
+          <SectionHeading title={t("dash.nextSteps")} hint={t("dash.nextStepsHint")} />
           <ul className="mt-4 space-y-3">
             {[
               { text: t("dash.stepProject"), done: projects.length > 0 },

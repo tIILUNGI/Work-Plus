@@ -57,12 +57,12 @@ export function AiPage() {
         <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="max-w-xl">
             <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-white/70">
-              <BrainCircuit size={12} /> Módulo de IA
+              <BrainCircuit size={12} /> {t("ai.badge")}
             </span>
             <h2 className="mt-4 text-[26px] font-semibold leading-tight tracking-tight text-white sm:text-[32px]">
               Inteligência com contexto.
               <br />
-              <span className="text-white/55">Nunca com métricas inventadas.</span>
+              <span className="text-white/55">{t("ai.titleSub")}</span>
             </h2>
             <p className="mt-3 max-w-lg text-[13.5px] leading-relaxed text-white/55">
               Este módulo está pronto na interface, mas requer um provider de IA configurado no servidor. Até lá, não
@@ -77,7 +77,7 @@ export function AiPage() {
 
       <div className="grid gap-4 xl:grid-cols-12">
         <Card className="p-5 xl:col-span-7">
-          <SectionHeading title="Como ativar" hint="Configuração no lado do servidor" icon={KeyRound} />
+          <SectionHeading title="Como ativar" hint="Configuração no lado do servidor" />
           <ol className="mt-5 space-y-4">
             {[
               {
@@ -116,7 +116,7 @@ export function AiPage() {
 
         <div className="space-y-4 xl:col-span-5">
           <Card className="p-5">
-            <SectionHeading title="Garantias" hint="Princípios do módulo" icon={ShieldCheck} />
+            <SectionHeading title="Garantias" hint="Princípios do módulo" />
             <ul className="mt-4 space-y-3">
               {[
                 "Apenas dados autorizados do workspace.",
@@ -134,7 +134,7 @@ export function AiPage() {
 
           <Card className="p-5">
             <div className="flex items-center gap-2 text-[12.5px] font-semibold text-white/80">
-              <Database size={15} className="text-brand-300" /> Enquanto não estiver configurado
+              <Database size={15} className="text-brand-300" /> {t("ai.notConfigured")}
             </div>
             <p className="mt-2 text-[12px] leading-relaxed text-white/40">
               Pode continuar a usar projetos, tarefas, equipas e relatórios normalmente. A IA aparece desativada e sem
@@ -149,8 +149,8 @@ export function AiPage() {
 
       <div>
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-[13px] font-semibold uppercase tracking-[0.14em] text-white/35">Capacidades previstas</h2>
-          <span className="text-[10.5px] text-white/25">Requer configuração</span>
+          <h2 className="text-[13px] font-semibold uppercase tracking-[0.14em] text-white/35">{t("ai.capabilities")}</h2>
+          <span className="text-[10.5px] text-white/25">{t("ai.requiresConfig")}</span>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {capabilities.map(({ icon: Icon, title, text }) => (

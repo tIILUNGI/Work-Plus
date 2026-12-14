@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { api, ApiRequestError } from "../services/api";
+import { useT } from "../i18n";
 import {
   Avatar,
   Badge,
@@ -43,13 +44,14 @@ type Task = {
 };
 type Project = { id: string; name: string; description: string | null; type: string };
 
-function formatDate(value: string | null) {
+function formatDate(value: string | null, locale = "pt-PT") {
   if (!value) return null;
   const d = new Date(value);
-  return Number.isNaN(d.getTime()) ? value : d.toLocaleDateString("pt-PT", { day: "2-digit", month: "short" });
+  return Number.isNaN(d.getTime()) ? value : d.toLocaleDateString(locale, { day: "2-digit", month: "short" });
 }
 
 function TaskCard({ task, onSelect }: { task: Task; onSelect: (id: string) => void }) {
+  const { t, locale } = useT();
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: task.id,
     data: { statusKey: task.statusKey },
@@ -85,7 +87,7 @@ function TaskCard({ task, onSelect }: { task: Task; onSelect: (id: string) => vo
 
       <div className="mt-3 flex items-center justify-between border-t border-white/[0.05] pt-2.5">
         <span className="inline-flex items-center gap-1 text-[10px] text-white/30">
-          <CalendarDays size={10} /> {formatDate(task.dueDate) ?? "Sem prazo"}
+          <CalendarDays size={10} /> {formatDate(task.dueDate, locale) ?? t("tasks.noDue")}
         </span>
         {task.assignee ? (
           <span className="flex items-center gap-1.5">
@@ -93,7 +95,7 @@ function TaskCard({ task, onSelect }: { task: Task; onSelect: (id: string) => vo
             <span className="max-w-[84px] truncate text-[10px] text-white/40">{task.assignee.name.split(" ")[0]}</span>
           </span>
         ) : (
-          <span className="text-[10px] text-white/20">Não atribuída</span>
+          <span className="text-[10px] text-white/20">{t("common.none")}</span>
         )}
       </div>
     </div>
@@ -143,6 +145,7 @@ function Column({
 }
 
 export function ProjectBoardPage() {
+  const { t, locale } = useT();
   const { projectId } = useParams();
   const [project, setProject] = useState<Project | null>(null);
   const [statuses, setStatuses] = useState<Status[]>([]);
@@ -172,7 +175,7 @@ export function ProjectBoardPage() {
       setStatuses([...p.statuses].sort((a, b) => a.sortOrder - b.sortOrder));
       setTasks(await api.get<Task[]>(`/api/v1/projects/${projectId}/tasks`));
     } catch (e) {
-      setError(e instanceof ApiRequestError ? e.message : "Falha ao carregar projeto");
+      setError(e instanceof ApiRequestError ? e.message : t("board.errorLoad"));
     } finally {
       setLoading(false);
     }
@@ -203,7 +206,7 @@ export function ProjectBoardPage() {
       setCreateOpen(false);
       await load();
     } catch (e) {
-      setError(e instanceof ApiRequestError ? e.message : "Falha ao criar tarefa");
+      setError(e instanceof ApiRequestError ? e.message : t("board.errorCreate"));
     } finally {
       setCreating(false);
     }
@@ -222,7 +225,7 @@ export function ProjectBoardPage() {
       setTasks(await api.get<Task[]>(`/api/v1/projects/${projectId}/tasks`));
     } catch (e) {
       setTasks(previous);
-      setError(e instanceof ApiRequestError ? e.message : "Falha ao mover a tarefa");
+      setError(e instanceof ApiRequestError ? e.message : t("board.errorMove"));
     }
   }
 
@@ -234,7 +237,7 @@ export function ProjectBoardPage() {
       setTasks(await api.get<Task[]>(`/api/v1/projects/${projectId}/tasks`));
     } catch (e) {
       setTasks(previous);
-      setError(e instanceof ApiRequestError ? e.message : "Falha ao mover a tarefa");
+      setError(e instanceof ApiRequestError ? e.message : t("board.errorMove"));
     }
   }
 
@@ -243,7 +246,7 @@ export function ProjectBoardPage() {
       await api.post(`/api/v1/tasks/${taskId}/self-assign`);
       await load();
     } catch (e) {
-      setError(e instanceof ApiRequestError ? e.message : "Falha ao atribuir a tarefa");
+      setError(e instanceof ApiRequestError ? e.message : t("board.errorMove"));
     }
   }
 
@@ -288,8 +291,7 @@ export function ProjectBoardPage() {
   if (error && !project) {
     return (
       <EmptyState
-        icon={CircleAlert}
-        title="Não foi possível abrir o projeto"
+        title={t("board.errorLoad")}
         description={error}
         action={
           <Link to="/app/projects" className="btn-outline">
@@ -327,7 +329,7 @@ export function ProjectBoardPage() {
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Filtrar tarefas..."
+                placeholder={t("projects.search")}
                 className="input input-icon h-10 w-full py-2 sm:w-52"
               />
             </div>
@@ -418,9 +420,9 @@ export function ProjectBoardPage() {
 
             <div className="flex-1 space-y-6 overflow-y-auto p-5">
               <div>
-                <div className="kicker mb-2">Descrição</div>
+                <div className="kicker mb-2">{t("board.description")}</div>
                 <p className="text-[13px] leading-relaxed text-white/55">
-                  {selected.description || "Sem descrição. Esta tarefa foi criada sem contexto adicional."}
+                  {selected.description || t("projects.noDesc")}
                 </p>
               </div>
 
@@ -429,7 +431,7 @@ export function ProjectBoardPage() {
                   <span className="inline-flex items-center gap-2 text-[12px] text-white/40">
                     <CalendarDays size={14} /> Prazo
                   </span>
-                  <span className="text-[12.5px] font-medium text-white/75">{formatDate(selected.dueDate) ?? "Sem prazo"}</span>
+                  <span className="text-[12.5px] font-medium text-white/75">{formatDate(selected.dueDate) ?? t("tasks.noDue")}</span>
                 </div>
                 <div className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-white/[0.02] px-3.5 py-3">
                   <span className="inline-flex items-center gap-2 text-[12px] text-white/40">
@@ -481,7 +483,7 @@ export function ProjectBoardPage() {
       <Modal
         open={createOpen}
         onClose={() => setCreateOpen(false)}
-        title="Nova tarefa"
+        title={t("board.newTask")}
         description={`Adicionar ao projeto “${project?.name ?? ""}”.`}
         footer={
           <>
@@ -496,12 +498,12 @@ export function ProjectBoardPage() {
       >
         <form id="task-form" onSubmit={createTask} className="space-y-4">
           <label className="block">
-            <span className="label">Título</span>
+            <span className="label">{t("board.taskTitle")}</span>
             <input
               className="input"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="ex.: Preparar apresentação"
+              placeholder={t("board.taskTitlePh")}
               required
               autoFocus
             />
@@ -509,7 +511,7 @@ export function ProjectBoardPage() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block">
-              <span className="label">Prioridade</span>
+              <span className="label">{t("board.priority")}</span>
               <select className="select" value={priority} onChange={(e) => setPriority(e.target.value)}>
                 <option value="LOW">Baixa</option>
                 <option value="MEDIUM">Média</option>
@@ -530,17 +532,17 @@ export function ProjectBoardPage() {
           </div>
 
           <label className="block">
-            <span className="label">Prazo <span className="text-white/25">(opcional)</span></span>
+            <span className="label">{t("board.due")} <span className="text-white/25">({t("common.optional")})</span></span>
             <input className="input" type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
           </label>
 
           <label className="block">
-            <span className="label">Descrição <span className="text-white/25">(opcional)</span></span>
+            <span className="label">{t("board.description")} <span className="text-white/25">({t("common.optional")})</span></span>
             <textarea
               className="input min-h-[80px] resize-none"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Contexto, critérios ou notas..."
+              placeholder={t("projects.form.descPh")}
             />
           </label>
         </form>

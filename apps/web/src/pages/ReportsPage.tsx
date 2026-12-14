@@ -155,7 +155,7 @@ export function ReportsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        kicker="Análise"
+        kicker={t("reports.kicker")}
         title={t("reports.title")}
         subtitle="Indicadores operacionais calculados a partir de todas as tarefas e projetos do seu espaço de trabalho."
         actions={
@@ -166,7 +166,7 @@ export function ReportsPage() {
       />
 
       <div className="flex flex-wrap items-center gap-2 rounded-xl border border-white/[0.06] bg-white/[0.02] px-4 py-2.5">
-        <Badge tone="green" dot>Dados reais</Badge>
+        <Badge tone="green" dot>{t("reports.realData")}</Badge>
         <span className="text-[11.5px] text-white/40">
           Nenhuma métrica é fabricada. Os valores refletem as {stats.total} tarefas existentes neste workspace.
         </span>
@@ -190,12 +190,11 @@ export function ReportsPage() {
           <SectionHeading
             title="Tarefas por estado"
             hint="Distribuição em todos os projetos"
-            icon={BarChart3}
             action={<span className="text-[11px] text-white/30">{stats.total} tarefas</span>}
           />
           <div className="mt-8">
             {stats.total === 0 ? (
-              <EmptyState icon={BarChart3} title="Sem dados para mostrar" description="Crie tarefas para ver a distribuição." />
+              <EmptyState title="Sem dados para mostrar" description="Crie tarefas para ver a distribuição." />
             ) : (
               <>
                 <Bars items={stats.byStatus} height={190} />
@@ -213,7 +212,7 @@ export function ReportsPage() {
         </Card>
 
         <Card className="flex flex-col p-5 xl:col-span-5">
-          <SectionHeading title="Taxa de conclusão" hint="Concluídas sobre o total" icon={CheckCircle2} />
+          <SectionHeading title={t("reports.rate")} hint={t("reports.completed")} />
           <div className="flex flex-1 flex-col items-center justify-center py-5">
             <Donut value={stats.completionRate} size={170} stroke={14} tone="green" sublabel={`${stats.completed} de ${stats.total}`} />
             <div className="mt-5 grid w-full grid-cols-2 gap-2">
@@ -234,7 +233,7 @@ export function ReportsPage() {
 
       <Card className="overflow-hidden">
         <div className="border-b border-white/[0.06] p-5">
-          <SectionHeading title="Progresso por projeto" hint="Conclusão real de cada projeto" icon={FolderKanban} />
+          <SectionHeading title="Progresso por projeto" hint="Conclusão real de cada projeto" />
         </div>
 
         {loading ? (
@@ -246,7 +245,6 @@ export function ReportsPage() {
         ) : projectsWithProgress.length === 0 ? (
           <div className="p-5">
             <EmptyState
-              icon={FolderKanban}
               title="Sem projetos"
               description="Crie um projeto para começar a acompanhar indicadores."
               action={
@@ -259,10 +257,10 @@ export function ReportsPage() {
         ) : (
           <div className="divide-y divide-white/[0.05]">
             <div className="hidden grid-cols-[1.6fr_0.7fr_0.7fr_1.4fr_0.8fr] gap-4 px-5 py-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/30 md:grid">
-              <span>Projeto</span>
-              <span>Tarefas</span>
+              <span>{t("reports.project")}</span>
+              <span>{t("reports.tasks")}</span>
               <span>Atrasadas</span>
-              <span>Progresso</span>
+              <span>{t("reports.progress")}</span>
               <span className="text-right">Estado</span>
             </div>
             {projectsWithProgress.map((project) => (

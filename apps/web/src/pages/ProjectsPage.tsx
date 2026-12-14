@@ -70,7 +70,7 @@ export function ProjectsPage() {
     try {
       setProjects(await api.get<Project[]>(`/api/v1/workspaces/${ws.id}/projects`));
     } catch (e) {
-      setError(e instanceof ApiRequestError ? e.message : "Falha ao carregar projetos");
+      setError(e instanceof ApiRequestError ? e.message : t("projects.errorLoad"));
     } finally {
       setLoading(false);
     }
@@ -102,7 +102,7 @@ export function ProjectsPage() {
       await load();
       if (project?.id) navigate(`/app/projects/${project.id}`);
     } catch (e) {
-      setError(e instanceof ApiRequestError ? e.message : "Falha ao criar projeto");
+      setError(e instanceof ApiRequestError ? e.message : t("projects.errorCreate"));
     } finally {
       setCreating(false);
     }
@@ -181,8 +181,7 @@ export function ProjectsPage() {
         </div>
       ) : visible.length === 0 ? (
         <EmptyState
-          icon={FolderKanban}
-          title={projects.length === 0 ? "Ainda não existem projetos" : "Nenhum projeto encontrado"}
+          title={projects.length === 0 ? t("projects.emptyTitle") : t("projects.emptyFound")}
           description={
             projects.length === 0
               ? "Crie o primeiro projeto para organizar tarefas, prazos e responsáveis."
@@ -191,7 +190,7 @@ export function ProjectsPage() {
           action={
             projects.length === 0 ? (
               <button onClick={() => setModalOpen(true)} className="btn-primary">
-                <Plus size={15} /> Criar projeto
+                <Plus size={15} /> {t("projects.create")}
               </button>
             ) : undefined
           }
@@ -212,7 +211,7 @@ export function ProjectsPage() {
                 <div className="flex items-center gap-2">
                   <Badge tone={project.type === "PERSONAL" ? "neutral" : "blue"}>
                     {project.type === "PERSONAL" ? <Lock size={10} /> : <Users size={10} />}
-                    {project.type === "PERSONAL" ? "Pessoal" : "Partilhado"}
+                    {project.type === "PERSONAL" ? t("projects.filter.personal") : t("projects.filter.shared")}
                   </Badge>
                   <ArrowUpRight size={16} className="text-white/20 transition group-hover:text-brand-300" />
                 </div>
@@ -226,7 +225,7 @@ export function ProjectsPage() {
               <div className="relative mt-4 flex flex-wrap items-center gap-2 border-t border-white/[0.06] pt-4">
                 <span className="inline-flex items-center gap-1.5 text-[11px] text-white/45">
                   <span className="h-1.5 w-1.5 rounded-full bg-mint-400" />
-                  {project.status === "ACTIVE" ? "Ativo" : project.status}
+                  {project.status === "ACTIVE" ? t("projects.filter.active") : project.status}
                 </span>
                 <PriorityPill priority={project.priority} />
                 <span className="ml-auto inline-flex items-center gap-1.5 text-[10.5px] text-white/30">
@@ -254,14 +253,14 @@ export function ProjectsPage() {
               Cancelar
             </button>
             <button type="submit" form="project-form" disabled={creating} className="btn-primary">
-              {creating ? "A criar..." : "Criar projeto"}
+              {creating ? t("projects.creating") : "Criar projeto"}
             </button>
           </>
         }
       >
         <form id="project-form" onSubmit={onCreate} className="space-y-4">
           <label className="block">
-            <span className="label">Nome do projeto</span>
+            <span className="label">{t("projects.form.name")}</span>
             <input
               className="input"
               value={name}
@@ -274,14 +273,14 @@ export function ProjectsPage() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block">
-              <span className="label">Tipo</span>
+              <span className="label">{t("projects.form.type")}</span>
               <select className="select" value={type} onChange={(e) => setType(e.target.value as "PERSONAL" | "SHARED")}>
-                <option value="SHARED">Partilhado (equipa)</option>
-                <option value="PERSONAL">Pessoal (privado)</option>
+                <option value="SHARED">{t("projects.form.typeShared")}</option>
+                <option value="PERSONAL">{t("projects.form.typePersonal")}</option>
               </select>
             </label>
             <label className="block">
-              <span className="label">Prioridade</span>
+              <span className="label">{t("projects.form.priority")}</span>
               <select className="select" value={priority} onChange={(e) => setPriority(e.target.value)}>
                 <option value="LOW">Baixa</option>
                 <option value="MEDIUM">Média</option>

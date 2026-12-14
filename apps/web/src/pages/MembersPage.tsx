@@ -46,7 +46,7 @@ export function MembersPage() {
         }
       }
     } catch (e) {
-      setError(e instanceof ApiRequestError ? e.message : "Falha ao carregar membros");
+      setError(e instanceof ApiRequestError ? e.message : t("members.errorLoad"));
     } finally {
       setLoading(false);
     }
@@ -131,7 +131,7 @@ export function MembersPage() {
       <div className="grid gap-3 sm:grid-cols-3">
         {[
           { label: "Membros ativos", value: activeCount, icon: Users, tone: "text-brand-300" },
-          { label: "Convites pendentes", value: invites.filter((i) => i.status === "PENDING").length, icon: Mail, tone: "text-amber-300" },
+          { label: t("members.invites"), value: invites.filter((i) => i.status === "PENDING").length, icon: Mail, tone: "text-amber-300" },
           { label: "Espaço de trabalho", value: ws?.type === "ORGANIZATION" ? "Organização" : "Pessoal", icon: Building2, tone: "text-mint-300", text: true },
         ].map(({ label, value, icon: Icon, tone, text }) => (
           <Card key={label} className="flex items-center gap-4 p-4">
@@ -159,7 +159,7 @@ export function MembersPage() {
             ))}
           </div>
         ) : members.length === 0 ? (
-          <EmptyState icon={Users} title="Sem membros" description="Convide a primeira pessoa para colaborar." />
+          <EmptyState title="Sem membros" description="Convide a primeira pessoa para colaborar." />
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {members.map((member) => {
@@ -193,7 +193,7 @@ export function MembersPage() {
       {invites.length > 0 && (
         <Card className="overflow-hidden">
           <div className="border-b border-white/[0.06] p-5">
-            <SectionHeading title="Convites" hint="Pendentes e aceites" icon={Mail} />
+            <SectionHeading title="Convites" hint="Pendentes e aceites" />
           </div>
           <div className="divide-y divide-white/[0.05]">
             {invites.map((invite) => {
@@ -236,7 +236,7 @@ export function MembersPage() {
       >
         <form id="invite-form" onSubmit={onInvite} className="space-y-4">
           <label className="block">
-            <span className="label">Email</span>
+            <span className="label">{t("members.email")}</span>
             <input
               className="input"
               type="email"
@@ -248,7 +248,7 @@ export function MembersPage() {
             />
           </label>
           <label className="block">
-            <span className="label">Função</span>
+            <span className="label">{t("members.role")}</span>
             <select className="select" value={role} onChange={(e) => setRole(e.target.value)}>
               <option value="MEMBER">Membro</option>
               <option value="MANAGER">Gestor</option>

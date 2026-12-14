@@ -35,24 +35,26 @@ type Task = {
 };
 type Project = { id: string; name: string };
 
-const tabs = [
-  { key: "ALL", label: "Todas" },
-  { key: "TODO", label: "A fazer" },
-  { key: "IN_PROGRESS", label: "Em progresso" },
-  { key: "IN_REVIEW", label: "Em revisão" },
-  { key: "DONE", label: "Concluídas" },
-  { key: "OVERDUE", label: "Atrasadas" },
-];
+const tabDefs = [
+  { key: "ALL", labelKey: "tasks.all" },
+  { key: "TODO", labelKey: "status.todo" },
+  { key: "IN_PROGRESS", labelKey: "status.inProgress" },
+  { key: "IN_REVIEW", labelKey: "status.inReview" },
+  { key: "DONE", labelKey: "status.done" },
+  { key: "OVERDUE", labelKey: "status.overdue" },
+] as const;
 
-function formatDate(value: string | null) {
-  if (!value) return "Sem prazo";
-  const d = new Date(value);
-  return Number.isNaN(d.getTime()) ? value : d.toLocaleDateString("pt-PT", { day: "2-digit", month: "short", year: "numeric" });
-}
+
 
 export function MyTasksPage() {
-  const { t } = useT();
+  const { t, locale } = useT();
+  const tabs = tabDefs.map((x) => ({ key: x.key, label: ({ "tasks.all": t("tasks.all"), "status.todo": t("dash.pending") === "Pending" ? "To do" : "A fazer", "status.inProgress": t("dash.doing"), "status.inReview": t("dash.doing") === "In progress" ? "In review" : "Em revisão", "status.done": t("dash.done"), "status.overdue": t("dash.overdue") } as Record<string,string>)[x.labelKey] }));
   const ws = useAuthStore((s) => s.workspaces.find((w) => w.isDefault) ?? s.workspaces[0]);
+  function formatDate(value: string | null) {
+    if (!value) return t("tasks.noDue");
+    const d = new Date(value);
+    return Number.isNaN(d.getTime()) ? value : d.toLocaleDateString(locale, { day: "2-digit", month: "short", year: "numeric" });
+  }
   const [tasks, setTasks] = useState<Task[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -96,7 +98,7 @@ export function MyTasksPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        kicker="Foco pessoal"
+        kicker={t("tasks.kicker")}
         title={t("tasks.title")}
         subtitle={t("tasks.subtitle")}
         actions={
@@ -168,7 +170,6 @@ export function MyTasksPage() {
         </div>
       ) : visible.length === 0 ? (
         <EmptyState
-          icon={CheckCircle2}
           title={tasks.length === 0 ? "Ainda não tem tarefas atribuídas" : "Nada neste filtro"}
           description={
             tasks.length === 0

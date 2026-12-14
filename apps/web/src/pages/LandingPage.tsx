@@ -222,66 +222,36 @@ function HeroVisual() {
 /* ------------------------------------------------------------------ */
 
 type TaskCardData = {
-  tag: string;
+  tagKey: string;
+  titleKey: string;
   tagClass: string;
-  title: string;
   progress: string;
   barClass: string;
   comments: number;
   files: number;
   time: string;
-  people: string[];
+  people: readonly string[];
 };
 
-const TASK_CARDS: TaskCardData[] = [
-  {
-    tag: "Design",
-    tagClass: "bg-[#cdeef3] text-[#2a95a9]",
-    title: "Redesenho do onboarding",
-    progress: "35%",
-    barClass: "bg-[#5fc7db]",
-    comments: 2,
-    files: 4,
-    time: "4 min",
-    people: ["Ana", "Carlos", "Marta"],
-  },
-  {
-    tag: "Produto",
-    tagClass: "bg-[#fbd9e7] text-[#d6618f]",
-    title: "Implementar quadro Kanban",
-    progress: "70%",
-    barClass: "bg-[#f29cc0]",
-    comments: 2,
-    files: 4,
-    time: "2 min",
-    people: ["Carlos", "Marta"],
-  },
-  {
-    tag: "Dados",
-    tagClass: "bg-[#ddd8fc] text-[#6553cf]",
-    title: "Configurar relatórios reais",
-    progress: "70%",
-    barClass: "bg-[#7c6bf0]",
-    comments: 4,
-    files: 4,
-    time: "7 min",
-    people: ["Ana", "Marta", "Carlos"],
-  },
-];
+const TASK_CARDS_BASE = [
+  { tagKey: "landing.card1.tag", titleKey: "landing.card1.title", tagClass: "bg-[#cdeef3] text-[#2a95a9]", progress: "35%", barClass: "bg-[#5fc7db]", comments: 2, files: 4, time: "4 min", people: ["Ana", "Carlos", "Marta"] },
+  { tagKey: "landing.card2.tag", titleKey: "landing.card2.title", tagClass: "bg-[#fbd9e7] text-[#d6618f]", progress: "70%", barClass: "bg-[#f29cc0]", comments: 2, files: 4, time: "2 min", people: ["Carlos", "Marta"] },
+  { tagKey: "landing.card3.tag", titleKey: "landing.card3.title", tagClass: "bg-[#ddd8fc] text-[#6553cf]", progress: "70%", barClass: "bg-[#7c6bf0]", comments: 4, files: 4, time: "7 min", people: ["Ana", "Marta", "Carlos"] },
+] as const;
 
 function TaskPreviewCard({ card }: { card: TaskCardData }) {
   const { t } = useT();
   return (
     <div className="w-[78%] shrink-0 snap-start rounded-[18px] bg-white p-4 shadow-[0_26px_50px_-30px_rgba(24,29,85,0.5)] ring-1 ring-black/[0.03] sm:w-auto sm:p-5">
       <div className="flex items-start justify-between">
-        <span className={cn("rounded-full px-2.5 py-1 text-[9.5px] font-semibold", card.tagClass)}>{card.tag}</span>
+        <span className={cn("rounded-full px-2.5 py-1 text-[9.5px] font-semibold", card.tagClass)}>{t(card.tagKey)}</span>
         <span className="text-slateink-400/70" aria-hidden="true">
           <MoreVertical size={14} />
         </span>
       </div>
 
       <h3 className="mt-3 min-h-[38px] text-[13.5px] font-semibold leading-snug text-slateink-900 sm:text-[15px]">
-        {card.title}
+        {t(card.titleKey)}
       </h3>
 
       <div className="mt-2 flex items-center justify-between text-[9.5px]">
@@ -371,35 +341,17 @@ function StatsCard() {
 /*  Calendar                                                          */
 /* ------------------------------------------------------------------ */
 
-const CALENDAR_ROWS = [
-  {
-    month: "Fev",
-    day: "Qua",
-    date: "14",
-    title: "Design da aplicação",
-    subtitle: "Brainstorm de UI",
-    percent: 50,
-    bar: "bg-[#f29cc0]",
-    people: ["Ana", "Carlos", "Marta"],
-  },
-  {
-    month: "Fev",
-    day: "Seg",
-    date: "19",
-    title: "Reunião com cliente",
-    subtitle: "09:30 – 10:30",
-    percent: 80,
-    bar: "bg-iris-500",
-    people: ["Carlos", "Marta"],
-  },
-];
+const CALENDAR_ROWS_BASE = [
+  { month: "Fev", day: "Qua", date: "14", titleKey: "landing.cal1.title", subKey: "landing.cal1.sub", percent: 50, bar: "bg-[#f29cc0]", people: ["Ana", "Carlos", "Marta"] },
+  { month: "Fev", day: "Seg", date: "19", titleKey: "landing.cal2.title", subKey: "landing.cal2.sub", percent: 80, bar: "bg-iris-500", people: ["Carlos", "Marta"] },
+] as const;
 
 function CalendarCard() {
   const { t } = useT();
   return (
     <div className="rounded-[26px] bg-white p-6 shadow-float ring-1 ring-black/[0.03] sm:p-8">
       <div className="divide-y divide-paper-200">
-        {CALENDAR_ROWS.map((row) => (
+        {CALENDAR_ROWS_BASE.map((row) => (
           <div key={row.date} className="flex items-start gap-5 py-6 first:pt-0 last:pb-0">
             <div className="w-11 shrink-0">
               <div className="text-[9.5px] font-medium text-slateink-400">{row.month}</div>
@@ -408,8 +360,8 @@ function CalendarCard() {
             </div>
 
             <div className="min-w-0 flex-1">
-              <div className="truncate text-[13.5px] font-semibold text-slateink-900">{row.title}</div>
-              <div className="mt-0.5 text-[10.5px] text-slateink-400">{row.subtitle}</div>
+              <div className="truncate text-[13.5px] font-semibold text-slateink-900">{t(row.titleKey)}</div>
+              <div className="mt-0.5 text-[10.5px] text-slateink-400">{t(row.subKey)}</div>
 
               <div className="mt-3 flex items-center gap-3">
                 <div className="flex -space-x-1.5">
@@ -448,34 +400,19 @@ function CircleArrow({ to, label }: { to: string; label: string }) {
 /*  Testimonials                                                      */
 /* ------------------------------------------------------------------ */
 
-const QUOTES = [
-  {
-    text: "Os números vêm das tarefas reais, não de gráficos bonitos. Passámos finalmente a confiar no painel.",
-    name: "Ana Owner",
-    role: "Owner · Workspace demo",
-  },
-  {
-    text: "Arrastar um cartão e ver o estado mudar para toda a equipa poupa-nos a reunião de segunda-feira.",
-    name: "Carlos Gestor",
-    role: "Gestor · Workspace demo",
-  },
-  {
-    text: "Sei exatamente o que me foi atribuído e o que está atrasado. Deixei de andar a perguntar.",
-    name: "Marta Membro",
-    role: "Membro · Workspace demo",
-  },
-  {
-    text: "Projetos pessoais e partilhados no mesmo sítio, com permissões claras. É simples de manter.",
-    name: "Ana Owner",
-    role: "Owner · Workspace demo",
-  },
-];
+const QUOTES_BASE = [
+  { key: "landing.quote1", name: "Ana Owner", role: "Owner" },
+  { key: "landing.quote2", name: "Carlos Gestor", role: "Manager" },
+  { key: "landing.quote3", name: "Marta Membro", role: "Member" },
+  { key: "landing.quote4", name: "Ana Owner", role: "Owner" },
+] as const;
 
-function QuoteCard({ quote, index }: { quote: (typeof QUOTES)[number]; index: number }) {
+function QuoteCard({ quote, index }: { quote: (typeof QUOTES_BASE)[number]; index: number }) {
+  const { t } = useT();
   return (
     <article className="w-[292px] shrink-0 snap-start rounded-2xl border border-paper-200 bg-white p-5 shadow-[0_18px_40px_-32px_rgba(24,29,85,0.4)]">
       <span className="font-serif text-[28px] leading-none text-slateink-300">“</span>
-      <p className="mt-2 min-h-[84px] text-[11.5px] leading-[1.75] text-slateink-500">{quote.text}</p>
+      <p className="mt-2 min-h-[84px] text-[11.5px] leading-[1.75] text-slateink-500">{t(quote.key)}</p>
       <div className="mt-5 flex items-center gap-2.5 border-t border-paper-200 pt-4">
         <MiniAvatar name={quote.name} index={index} size={28} />
         <div className="min-w-0">
@@ -607,8 +544,8 @@ export function LandingPage() {
         <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
           <div className="-mt-[58px] rounded-[30px] border-[5px] border-white/15 p-3 shadow-[0_40px_80px_-60px_rgba(24,29,85,0.6)] sm:-mt-[66px] sm:p-5">
             <div className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto pb-1 sm:grid sm:grid-cols-3 sm:gap-5 sm:overflow-visible sm:pb-0">
-              {TASK_CARDS.map((card) => (
-                <TaskPreviewCard key={card.title} card={card} />
+              {TASK_CARDS_BASE.map((card) => (
+                <TaskPreviewCard key={card.titleKey} card={card} />
               ))}
             </div>
           </div>
@@ -698,7 +635,7 @@ export function LandingPage() {
               ref={scroller}
               className="no-scrollbar -mx-5 flex min-w-0 snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 sm:mx-0 sm:px-0"
             >
-              {QUOTES.map((quote, i) => (
+              {QUOTES_BASE.map((quote, i) => (
                 <QuoteCard key={i} quote={quote} index={i} />
               ))}
             </div>
@@ -802,7 +739,7 @@ export function LandingPage() {
               © {new Date().getFullYear()} WORK+ · {t("landing.footer.rights")}
             </p>
             <div className="flex items-center gap-2 text-[9.5px] font-semibold uppercase tracking-[0.22em] text-slateink-300">
-              <CalendarDays size={12} /> Plane · Collaborate · Achieve
+              Plane · Collaborate · Achieve
             </div>
           </div>
         </div>

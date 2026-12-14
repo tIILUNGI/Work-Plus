@@ -78,7 +78,7 @@ export function SettingsPage() {
 
         <div className="space-y-4 xl:col-span-8">
           <Card className="p-5">
-            <SectionHeading title={t("settings.account")} hint={t("settings.accountHint")} icon={UserRound} />
+            <SectionHeading title={t("settings.account")} hint={t("settings.accountHint")} />
             <div className="mt-4 divide-y divide-white/[0.05]">
               {[
                 { label: isPt ? "Nome completo" : "Full name", value: user?.name ?? "—" },
@@ -97,7 +97,7 @@ export function SettingsPage() {
           </Card>
 
           <Card className="p-5">
-            <SectionHeading title={t("settings.workspaces")} hint={t("settings.workspacesHint")} icon={Building2} />
+            <SectionHeading title={t("settings.workspaces")} hint={t("settings.workspacesHint")} />
             <div className="mt-4 space-y-2">
               {workspaces.map((w) => (
                 <div
@@ -126,7 +126,7 @@ export function SettingsPage() {
 
       <div className="grid gap-4 xl:grid-cols-2">
         <Card className="p-5">
-          <SectionHeading title={t("settings.language")} hint={t("settings.languageHint")} icon={Globe} />
+          <SectionHeading title={t("settings.language")} hint={t("settings.languageHint")} />
           <div className="mt-4 grid grid-cols-2 gap-2">
             {([
               { value: "pt" as const, label: t("settings.pt") },
@@ -150,7 +150,7 @@ export function SettingsPage() {
         </Card>
 
         <Card className="p-5">
-          <SectionHeading title={t("settings.theme")} hint={t("settings.themeHint")} icon={theme === "dark" ? Moon : Sun} />
+          <SectionHeading title={t("settings.theme")} hint={t("settings.themeHint")} />
           <div className="mt-4 grid grid-cols-2 gap-2">
             {([
               { value: "dark" as const, label: t("settings.dark"), icon: Moon },
@@ -182,7 +182,7 @@ export function SettingsPage() {
 
       <div className="grid gap-4 xl:grid-cols-2">
         <Card className="p-5">
-          <SectionHeading title={t("settings.security")} hint={t("settings.securityHint")} icon={ShieldCheck} />
+          <SectionHeading title={t("settings.security")} hint={t("settings.securityHint")} />
           <ul className="mt-4 space-y-3">
             {(isPt
               ? [
@@ -209,7 +209,7 @@ export function SettingsPage() {
         </Card>
 
         <Card className="p-5">
-          <SectionHeading title={isPt ? "Sessão" : "Session"} hint={isPt ? "Gerir a sua sessão neste dispositivo" : "Manage your session on this device"} icon={LogOut} />
+          <SectionHeading title={isPt ? "Sessão" : "Session"} hint={isPt ? "Gerir a sua sessão neste dispositivo" : "Manage your session on this device"} />
           <p className="mt-4 text-[12.5px] leading-relaxed text-white/50">
             {isPt
               ? "Pode terminar a sessão neste dispositivo a qualquer momento. Os seus dados permanecem associados à sua conta."

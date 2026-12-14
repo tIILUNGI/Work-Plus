@@ -1,34 +1,26 @@
 import { useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowRight, KeyRound, Mail, UserRound } from "lucide-react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { api, ApiRequestError } from "../services/api";
-import { useAuthStore } from "../stores/auth";
 import { AuthLayout } from "../components/AuthLayout";
+import { useT } from "../i18n";
 
 export function AcceptInvitePage() {
-  const [searchParams] = useSearchParams();
-  const token = searchParams.get("token") ?? "";
-  const [name, setName] = useState("");
-  const [password, setPassword] = useState("");
+  const { t } = useT();
+  const nav = useNavigate();
+  const [params] = useSearchParams();
+  const token = params.get("token") ?? "";
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const nav = useNavigate();
-  const setUser = useAuthStore((s) => s.setUser);
 
-  async function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
+  async function accept() {
     setLoading(true);
     setError(null);
     try {
-      const result = await api.post<any>("/api/v1/auth/invitations/accept", {
-        token,
-        name: name || undefined,
-        password: password || undefined,
-      });
-      setUser(result.user);
+      await api.post("/api/v1/auth/invitations/accept", { token });
       nav("/app/dashboard");
     } catch (err) {
-      setError(err instanceof ApiRequestError ? err.message : "Falha ao aceitar o convite.");
+      setError(err instanceof ApiRequestError ? err.message : t("auth.accept.invalid"));
     } finally {
       setLoading(false);
     }
@@ -36,66 +28,27 @@ export function AcceptInvitePage() {
 
   return (
     <AuthLayout
-      title="Aceitar convite"
-      subtitle="Junte-se ao espaço de trabalho da organização e comece a colaborar."
+      title={t("auth.accept.title")}
+      subtitle={t("auth.accept.subtitle")}
       footer={
-        <span className="text-white/30">
-          Já tem conta? Apenas inicie sessão com o email convidado.
-        </span>
+        <Link to="/login" className="text-white/45 transition hover:text-white/80">
+          {t("auth.accept.goLogin")}
+        </Link>
       }
     >
-      <form className="space-y-4" onSubmit={onSubmit}>
-        {error && (
-          <div className="rounded-xl border border-rose-400/20 bg-rose-500/[0.08] px-3.5 py-2.5 text-[12.5px] text-rose-200/90">
-            {error}
+      <div className="space-y-4">
+        {error && <div className="rounded-xl border border-rose-400/20 bg-rose-500/[0.08] px-3.5 py-2.5 text-[12.5px] text-rose-200/90">{error}</div>}
+        <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] px-4 py-3 text-[12.5px] text-white/55">
+          <div className="flex items-center gap-2">
+            <CheckCircle2 size={15} className="text-mint-400" />
+            {t("auth.accept.subtitle")}
           </div>
-        )}
-
-        {!token && (
-          <div className="rounded-xl border border-amber-400/20 bg-amber-400/[0.07] px-3.5 py-2.5 text-[12px] text-amber-200/80">
-            Token de convite em falta. Abra o link completo do convite, com <code className="text-amber-100">?token=...</code>
-          </div>
-        )}
-
-        <div className="flex items-center gap-2.5 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3.5 py-2.5">
-          <Mail size={14} className="text-brand-300/70" />
-          <span className="truncate font-mono text-[11px] text-white/40">{token || "sem token"}</span>
         </div>
-
-        <label className="block">
-          <span className="label">Nome <span className="text-white/25">(novas contas)</span></span>
-          <div className="relative">
-            <UserRound size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-white/25" />
-            <input
-              className="input input-icon"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="O seu nome"
-              autoComplete="name"
-            />
-          </div>
-        </label>
-
-        <label className="block">
-          <span className="label">Palavra-passe <span className="text-white/25">(novas contas)</span></span>
-          <div className="relative">
-            <KeyRound size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-white/25" />
-            <input
-              className="input input-icon"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              autoComplete="new-password"
-            />
-          </div>
-        </label>
-
-        <button disabled={loading || !token} type="submit" className="btn-primary h-11 w-full">
-          {loading ? "A aceitar..." : "Aceitar convite"}
+        <button disabled={loading || !token} onClick={() => void accept()} className="btn-primary h-11 w-full">
+          {loading ? t("auth.accept.accepting") : t("auth.accept.accept")}
           {!loading && <ArrowRight size={16} />}
         </button>
-      </form>
+      </div>
     </AuthLayout>
   );
 }
