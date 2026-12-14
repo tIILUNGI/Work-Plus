@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { DndContext, PointerSensor, useDraggable, useDroppable, useSensor, useSensors } from "@dnd-kit/core";
 import type { DragEndEvent } from "@dnd-kit/core";
@@ -15,6 +15,8 @@ import {
   Search,
   Users,
   X,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { api, ApiRequestError } from "../services/api";
 import { useAuthStore } from "../stores/auth";
@@ -318,6 +320,10 @@ export function ProjectBoardPage() {
   const [assigneeUserId, setAssigneeUserId] = useState("");
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
+  const boardScrollRef = useRef<HTMLDivElement | null>(null);
+  function scrollBoard(dir: -1 | 1) {
+    boardScrollRef.current?.scrollBy({ left: dir * 320, behavior: "smooth" });
+  }
 
   async function load() {
     if (!projectId) return;
@@ -603,16 +609,28 @@ export function ProjectBoardPage() {
           )}
         </div>
 
-        <span className="text-[11px] text-white/30">
-          {hasFilters ? t("board.filteredCount", { n: filtered.length, total: tasks.length }) : t("board.tasksCount", { n: tasks.length })}
-        </span>
+        <div className="flex items-center gap-2">
+          {view === "board" && (
+            <div className="flex items-center gap-1">
+              <button type="button" onClick={() => scrollBoard(-1)} className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.02] text-white/45 transition hover:bg-white/[0.06] hover:text-white" aria-label="Scroll left">
+                <ChevronLeft size={15} />
+              </button>
+              <button type="button" onClick={() => scrollBoard(1)} className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.02] text-white/45 transition hover:bg-white/[0.06] hover:text-white" aria-label="Scroll right">
+                <ChevronRight size={15} />
+              </button>
+            </div>
+          )}
+          <span className="text-[11px] text-white/30">
+            {hasFilters ? t("board.filteredCount", { n: filtered.length, total: tasks.length }) : t("board.tasksCount", { n: tasks.length })}
+          </span>
+        </div>
       </div>
 
       <div className="grid min-w-0 gap-4 2xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 overflow-hidden">
           {view === "board" ? (
             <DndContext sensors={sensors} onDragEnd={onDragEnd}>
-              <div className="no-scrollbar -mx-1 flex gap-3 overflow-x-auto px-1 pb-2">
+              <div ref={boardScrollRef} className="-mx-1 flex gap-3 overflow-x-auto scroll-smooth px-1 pb-3">
                 {statuses.map((status) => (
                   <Column
                     key={status.id}
