@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { BrainCircuit, Send, Sparkles } from "lucide-react";
-import { api } from "../services/api";
+import { askWorkspaceAi } from "../services/ai/aiService";
+import { ApiRequestError } from "../services/api";
 import { useAuthStore } from "../stores/auth";
 import { useT } from "../i18n";
 import { Card, PageHeader, SectionHeading } from "../components/ui";
@@ -10,20 +11,29 @@ export function AiPage() {
   const ws = useAuthStore((s) => s.workspaces.find((w) => w.isDefault) ?? s.workspaces[0]);
   const [prompt, setPrompt] = useState("");
   const [answer, setAnswer] = useState<string | null>(null);
+  const [meta, setMeta] = useState<{ model?: string; provider?: string } | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function ask(customPrompt?: string) {
     if (!ws) return;
     const q = (customPrompt ?? prompt).trim();
+    if (!q) return;
     setLoading(true);
     setError(null);
     try {
-      const res = await api.post<{ reply: string }>(`/api/v1/workspaces/${ws.id}/ai`, { prompt: q, lang });
+      const res = await askWorkspaceAi({ workspaceId: ws.id, prompt: q, lang, action: "assistant" });
       setAnswer(res.reply);
+      setMeta({ model: res.model, provider: res.provider });
       if (customPrompt) setPrompt(customPrompt);
     } catch (e: any) {
-      setError(e?.message ?? "Error");
+      if (e instanceof ApiRequestError && e.code === "AI_NOT_CONFIGURED") {
+        setError(lang === "pt"
+          ? "A liga??o AI n?o est? configurada neste ambiente. No Netlify, ative o AI Gateway (ou defina OPENAI_API_KEY/OPENAI_BASE_URL)."
+          : "AI is not configured in this environment. In Netlify, enable AI Gateway (or set OPENAI_API_KEY/OPENAI_BASE_URL).");
+      } else {
+        setError(e?.message ?? (lang === "pt" ? "Erro ao contactar a IA." : "Error contacting AI."));
+      }
     } finally {
       setLoading(false);
     }
@@ -59,15 +69,16 @@ export function AiPage() {
               ))}
             </div>
             <div className="flex justify-end">
-              <button type="button" onClick={() => void ask()} disabled={loading} className="btn-primary">
+              <button type="button" onClick={() => void ask()} disabled={loading || !prompt.trim()} className="btn-primary disabled:opacity-50">
                 <Send size={14} /> {loading ? (lang === "pt" ? "A analisar..." : "Analyzing...") : t("ai.send")}
               </button>
             </div>
             {error && <div className="rounded-xl border border-rose-400/20 bg-rose-500/[0.08] px-3.5 py-2.5 text-[12.5px] text-rose-200/90">{error}</div>}
             {answer && (
               <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4">
-                <div className="mb-2 flex items-center gap-2 text-[12px] font-semibold text-white/70">
-                  <BrainCircuit size={14} className="text-iris-300" /> WORK+ AI
+                <div className="mb-2 flex items-center justify-between gap-2 text-[12px] font-semibold text-white/70">
+                  <span className="flex items-center gap-2"><BrainCircuit size={14} className="text-iris-300" /> WORK+ AI</span>
+                  {meta?.model && <span className="text-[10px] font-normal text-white/30">{meta.provider === "netlify-ai-gateway" ? "Netlify AI Gateway" : meta.provider} ? {meta.model}</span>}
                 </div>
                 <pre className="whitespace-pre-wrap font-sans text-[13px] leading-relaxed text-white/70">{answer}</pre>
               </div>

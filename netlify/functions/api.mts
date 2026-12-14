@@ -18,6 +18,8 @@ import {
 import { z } from "zod";
 import { getDb, notifications } from "../../packages/database/src/index";
 import { and, desc, eq } from "drizzle-orm";
+import { runWorkspaceAi, isAiConfigured } from "../../packages/ai/src/index";
+import type { WorkspaceAiSnapshot } from "../../packages/ai/src/index";
 
 type Env = { Variables: { userId?: string; sessionToken?: string } };
 const app = new Hono<Env>().basePath("/api/v1");
@@ -93,6 +95,93 @@ app.get("/tasks/:id/activity", async (c) => { const s = await requireAuth(c); co
 app.get("/workspaces/:workspaceId/my-tasks", async (c) => { const s = await requireAuth(c); return c.json(ok(await listMyTasks(s.user.id, c.req.param("workspaceId")))); });
 app.get("/workspaces/:workspaceId/analytics", async (c) => { const s = await requireAuth(c); return c.json(ok(await getWorkspaceAnalytics(s.user.id, c.req.param("workspaceId")))); });
 
+// AI (Netlify AI Gateway)
+const aiHits = new Map<string, { count: number; resetAt: number }>();
+function aiRateLimit(key: string, limit = 20, windowMs = 60_000) {
+  const now = Date.now();
+  const entry = aiHits.get(key);
+  if (!entry || entry.resetAt < now) { aiHits.set(key, { count: 1, resetAt: now + windowMs }); return; }
+  entry.count += 1;
+  if (entry.count > limit) throw Errors.tooManyRequests("AI rate limit exceeded. Please wait a moment and try again.");
+}
+
+async function buildWorkspaceSnapshot(userId: string, workspaceId: string): Promise<WorkspaceAiSnapshot> {
+  const wsList = await listMyWorkspaces(userId);
+  const ws = wsList.find((w: any) => w.id === workspaceId);
+  if (!ws) throw Errors.forbidden("You do not have access to this workspace");
+
+  const projects = await listProjects(userId, workspaceId).catch(() => [] as any[]);
+  const tasksNested = await Promise.all(
+    (projects as any[]).slice(0, 20).map(async (p: any) => {
+      const rows = await listTasks(userId, p.id).catch(() => [] as any[]);
+      return (rows as any[]).map((t: any) => ({
+        id: t.id,
+        title: t.title,
+        status: t.statusKey ?? t.status ?? "UNKNOWN",
+        priority: t.priority ?? "MEDIUM",
+        dueDate: t.dueDate ?? null,
+        assigneeName: t.assignee?.name ?? t.assigneeName ?? null,
+        projectName: p.name,
+        completed: Boolean(t.completedAt) || t.statusKey === "DONE",
+      }));
+    })
+  );
+  const members = await listMembers(userId, workspaceId).catch(() => [] as any[]);
+
+  return {
+    workspace: { id: ws.id, name: ws.name, type: ws.type },
+    projects: (projects as any[]).slice(0, 30).map((p: any) => ({ id: p.id, name: p.name, status: p.status ?? null, dueDate: p.dueDate ?? null })),
+    tasks: tasksNested.flat().slice(0, 120),
+    membersCount: (members as any[]).length,
+  };
+}
+
+app.post("/workspaces/:id/ai", async (c) => {
+  const s = await requireAuth(c);
+  const workspaceId = c.req.param("id");
+  aiRateLimit(`${s.user.id}:${workspaceId}`);
+  const body = await parseBody(c, z.object({
+    prompt: z.string().max(4000).optional().default(""),
+    lang: z.enum(["pt", "en"]).optional().default("pt"),
+    action: z.enum(["assistant", "project_summary", "task_insights", "risk_analysis"]).optional().default("assistant"),
+  }));
+
+  if (!isAiConfigured()) {
+    throw new AppError("AI_NOT_CONFIGURED", 503, "AI Gateway is not configured for this environment. Enable Netlify AI Gateway or set OPENAI_API_KEY/OPENAI_BASE_URL.");
+  }
+
+  const snapshot = await buildWorkspaceSnapshot(s.user.id, workspaceId);
+  const result = await runWorkspaceAi({ action: body.action, prompt: body.prompt, locale: body.lang, snapshot });
+  return c.json(ok(result));
+});
+
+app.post("/workspaces/:id/ai/summary", async (c) => {
+  const s = await requireAuth(c);
+  const workspaceId = c.req.param("id");
+  aiRateLimit(`${s.user.id}:${workspaceId}:summary`);
+  const body = await parseBody(c, z.object({ lang: z.enum(["pt", "en"]).optional().default("pt"), prompt: z.string().max(4000).optional().default("") }));
+  if (!isAiConfigured()) throw new AppError("AI_NOT_CONFIGURED", 503, "AI Gateway is not configured for this environment.");
+  const snapshot = await buildWorkspaceSnapshot(s.user.id, workspaceId);
+  const result = await runWorkspaceAi({ action: "project_summary", prompt: body.prompt, locale: body.lang, snapshot });
+  return c.json(ok(result));
+});
+
+app.post("/workspaces/:id/ai/risks", async (c) => {
+  const s = await requireAuth(c);
+  const workspaceId = c.req.param("id");
+  aiRateLimit(`${s.user.id}:${workspaceId}:risks`);
+  const body = await parseBody(c, z.object({ lang: z.enum(["pt", "en"]).optional().default("pt"), prompt: z.string().max(4000).optional().default("") }));
+  if (!isAiConfigured()) throw new AppError("AI_NOT_CONFIGURED", 503, "AI Gateway is not configured for this environment.");
+  const snapshot = await buildWorkspaceSnapshot(s.user.id, workspaceId);
+  const result = await runWorkspaceAi({ action: "risk_analysis", prompt: body.prompt, locale: body.lang, snapshot });
+  return c.json(ok(result));
+});
+
+app.get("/ai/status", async (c) => {
+  await requireAuth(c);
+  return c.json(ok({ configured: isAiConfigured(), provider: "netlify-ai-gateway", model: process.env.OPENAI_MODEL?.trim() || "gpt-4.1-mini" }));
+});
+
 // Notifications (simple)
 app.get("/notifications", async (c) => {
   const s = await requireAuth(c);
@@ -115,3 +204,7 @@ app.onError((error: Error, c) => {
 });
 
 export default handle(app);
+
+export const config = {
+  path: "/api/*",
+};

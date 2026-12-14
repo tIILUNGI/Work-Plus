@@ -111,17 +111,25 @@ The app will be available at the Vite local URL (usually `http://localhost:5173`
 
 If the API is not running, the frontend automatically uses the local demo/mock data layer.
 
-### 3. Run the API (optional)
+### 3. Run with Netlify Functions (recommended for real API/AI)
 
-Create an environment file for the API (for example `apps/api/.env`) with the required database/auth settings, then run:
+```bash
+npm install
+npx netlify dev
+```
+
+This runs the Vite frontend and Netlify Functions together (local runtime on `http://localhost:8888` by default).
+
+### 4. Run the API/database flow (optional)
+
+Create an environment file (see `.env.example`) with database/auth settings, then run:
 
 ```bash
 npm run db:migrate -w @workplus/api
 npm run db:seed -w @workplus/api
-npm run dev -w @workplus/api
 ```
 
-The web app proxies `/api` to `http://localhost:8888` during development.
+> Note: the repository includes Netlify Function API routes (`netlify/functions/api.mts`) and package-based domain/database modules. Use `netlify dev` for the integrated local runtime.
 
 ## Demo Accounts
 
@@ -151,6 +159,20 @@ npm run build -w @workplus/api
 npm run db:migrate -w @workplus/api
 npm run db:seed -w @workplus/api
 ```
+
+## AI (Netlify AI Gateway)
+
+WORK+ includes a real server-side AI integration designed for Netlify AI Gateway.
+
+- Server AI package: `packages/ai/`
+- Netlify Functions: `netlify/functions/api.mts` and `netlify/functions/ai-*.ts`
+- Frontend AI service: `apps/web/src/services/ai/`
+- Full details: [NETLIFY_AI_GATEWAY.md](./NETLIFY_AI_GATEWAY.md)
+
+Important:
+- No AI keys in frontend code.
+- Real gateway requests require Netlify runtime + AI Gateway enabled.
+- Demo mode still works without a live gateway connection (local fallback).
 
 ## Netlify Deployment
 

@@ -10,7 +10,8 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@workpulse/shared": "0.1.0"
+    "@workpulse/shared": "0.1.0",
+    "openai": "^4.104.0"
   },
   "devDependencies": {
     "typescript": "^5.7.2",
