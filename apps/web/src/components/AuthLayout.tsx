@@ -24,42 +24,41 @@ export function AuthLayout({
       <div className="pointer-events-none absolute -left-32 top-[-12%] h-[520px] w-[520px] rounded-full bg-iris-600/20 blur-[140px]" />
       <div className="pointer-events-none absolute -right-24 bottom-[-18%] h-[460px] w-[460px] rounded-full bg-aqua-500/12 blur-[130px]" />
 
-      <div className="relative mx-auto grid min-h-screen max-w-[1440px] lg:grid-cols-[1.04fr_0.96fr]">
+      <div className="relative grid min-h-screen lg:grid-cols-[1.1fr_0.9fr]">
         {/* Brand panel */}
-        <div className="relative hidden flex-col justify-between p-10 lg:flex xl:p-14">
-          <div className="relative">
-            <Link to="/" className="inline-flex" aria-label="WORK+ início">
+        <div className="relative hidden min-h-screen overflow-hidden lg:flex">
+          <video
+            src="/media/workplus-login.mp4"
+            autoPlay
+            loop
+            muted
+            playsInline
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-night-900/25 via-night-900/10 to-night-800/70" />
+          <div className="absolute inset-0 bg-gradient-to-t from-night-900/85 via-night-900/10 to-night-900/35" />
+
+          <div className="relative z-10 flex w-full flex-col justify-between p-10 xl:p-14">
+            <Link to="/" className="inline-flex w-fit" aria-label="WORK+ início">
               <WorkPlusLogo size="md" />
             </Link>
-          </div>
 
-          <div className="relative max-w-[560px]">
-            <div className="overflow-hidden rounded-[28px] border border-white/10 bg-white/[0.03] shadow-[0_30px_80px_-40px_rgba(0,0,0,0.8)] ring-1 ring-white/[0.06]">
-              <video
-                src="/media/workplus-login.mp4"
-                autoPlay
-                loop
-                muted
-                playsInline
-                className="block h-auto w-full"
-              />
-            </div>
-            <div className="mt-8">
-              <h2 className="text-[34px] font-bold leading-[1.05] tracking-[-0.04em] text-white xl:text-[40px]">
+            <div className="max-w-[520px]">
+              <h2 className="text-[38px] font-bold leading-[1.03] tracking-[-0.04em] text-white drop-shadow-[0_8px_24px_rgba(0,0,0,0.35)] xl:text-[48px]">
                 {t("auth.brand.title1")}
                 <br />
                 <span className="bg-gradient-to-r from-aqua-300 via-[#6f8bff] to-iris-400 bg-clip-text text-transparent">
                   {t("auth.brand.title2")}
                 </span>
               </h2>
-              <p className="mt-4 max-w-[380px] text-[13.5px] leading-[1.85] text-white/40">
+              <p className="mt-5 max-w-[400px] text-[14px] leading-[1.85] text-white/72">
                 {t("auth.brand.body")}
               </p>
             </div>
-          </div>
 
-          <div className="relative text-[10px] font-semibold uppercase tracking-[0.3em] text-white/20">
-            {t("auth.brand.footer")}
+            <div className="text-[10px] font-semibold uppercase tracking-[0.3em] text-white/35">
+              {t("auth.brand.footer")}
+            </div>
           </div>
         </div>
 
