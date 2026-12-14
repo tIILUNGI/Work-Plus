@@ -24,6 +24,7 @@ import { useT } from "../i18n";
 import { api, ApiRequestError } from "../services/api";
 import { Avatar, Badge, Card, EmptyState, Modal, PageHeader, Progress, SectionHeading, cn } from "../components/ui";
 import { DEPT_COLORS, type Announcement, type CompanyProfile, type Department, type Member } from "../types/company";
+import { COUNTRIES, getCountryByCode, getCountryByName } from "../lib/countries";
 
 type Tab = "overview" | "departments";
 
@@ -615,7 +616,7 @@ function CompanyModal({
           </label>
           <label className="block">
             <span className="label">{t("company.field.phone")}</span>
-            <input className="input" value={form.phone} onChange={(e) => set("phone", e.target.value)} placeholder="+351 210 000 000" />
+            <input className="input" value={form.phone} onChange={(e) => set("phone", e.target.value)} placeholder={(getCountryByCode((form as any).countryCode)?.dial ?? "+351") + " 210 000 000"} />
           </label>
           <label className="block">
             <span className="label">{t("company.field.address")}</span>

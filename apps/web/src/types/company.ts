@@ -9,6 +9,7 @@ export type CompanyProfile = {
   address: string;
   city: string;
   country: string;
+  countryCode?: string;
   description: string;
   configured: boolean;
   stats?: {

@@ -22,6 +22,7 @@ import {
   type Department,
   type Member,
 } from "../types/company";
+import { COUNTRIES, getCountryByCode, getCountryByName } from "../lib/countries";
 
 type Step = 0 | 1 | 2 | 3;
 
@@ -57,6 +58,7 @@ const EMPTY_PROFILE = {
   address: "",
   city: "",
   country: "",
+  countryCode: "",
   description: "",
 };
 
@@ -106,6 +108,7 @@ export function CompanySetupPage() {
           address: company.address ?? "",
           city: company.city ?? "",
           country: company.country ?? "",
+          countryCode: (company as any).countryCode ?? getCountryByName(company.country)?.code ?? "",
           description: company.description ?? "",
         });
         setDepartments(
@@ -371,7 +374,7 @@ export function CompanySetupPage() {
               </label>
               <label className="block">
                 <span className="label">{t("company.field.phone")}</span>
-                <input className="input" value={profile.phone} onChange={(e) => setProfile((p) => ({ ...p, phone: e.target.value }))} placeholder="+351 210 000 000" />
+                <input className="input" value={profile.phone} onChange={(e) => setProfile((p) => ({ ...p, phone: e.target.value }))} placeholder={(getCountryByCode((profile as any).countryCode)?.dial ?? "+351") + " 210 000 000"} />
               </label>
               <label className="block">
                 <span className="label">{t("company.field.city")}</span>
@@ -383,7 +386,25 @@ export function CompanySetupPage() {
               </label>
               <label className="block">
                 <span className="label">{t("company.field.country")}</span>
-                <input className="input" value={profile.country} onChange={(e) => setProfile((p) => ({ ...p, country: e.target.value }))} placeholder={t("company.field.countryPh")} />
+                <select
+                  className="select"
+                  value={(profile as any).countryCode ?? ""}
+                  onChange={(e) => {
+                    const c = getCountryByCode(e.target.value);
+                    setProfile((p: any) => {
+                      const prevDial = getCountryByCode(p.countryCode)?.dial ?? "";
+                      const nextDial = c?.dial ?? "";
+                      const curPhone = String(p.phone || "").trim();
+                      const shouldReplace = !curPhone || curPhone === prevDial || curPhone === prevDial + " ";
+                      return { ...p, countryCode: c?.code ?? "", country: c?.name ?? "", phone: shouldReplace ? (nextDial ? nextDial + " " : "") : p.phone };
+                    });
+                  }}
+                >
+                  <option value="">{t("company.field.countryPh")}</option>
+                  {COUNTRIES.map((c) => (
+                    <option key={c.code} value={c.code}>{c.name} ({c.dial})</option>
+                  ))}
+                </select>
               </label>
               <label className="block sm:col-span-2">
                 <span className="label">{t("company.field.description")}</span>

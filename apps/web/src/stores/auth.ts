@@ -14,19 +14,20 @@ type AuthState = {
   setUser: (user: AuthUser | null) => void;
 };
 
-export const useAuthStore = create<AuthState>((set) => ({
+export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   workspaces: [],
   loading: true,
   error: null,
   setUser: (user) => set({ user }),
   fetchMe: async () => {
-    set({ loading: true, error: null });
+    if (!get().user) set({ loading: true, error: null });
     try {
       const data = await api.get<{ user: AuthUser; workspaces: WorkspaceSummary[] }>("/api/v1/auth/me");
       set({ user: data.user, workspaces: data.workspaces, loading: false });
     } catch {
-      set({ user: null, workspaces: [], loading: false });
+      // Keep existing session on transient failures (e.g. API offline/demo fallback hiccup).
+      set((s) => ({ user: s.user, workspaces: s.workspaces, loading: false }));
     }
   },
   logout: async () => {

@@ -176,6 +176,7 @@ function upgrade(db: Any) {
       profile.address = profile.address || "Rua da Inovação 12";
       profile.city = profile.city || "Lisboa";
       profile.country = profile.country || "Portugal";
+      profile.countryCode = profile.countryCode || (profile.country === "Portugal" ? "PT" : "");
       profile.description = profile.description || "Estúdio de produto e engenharia que constrói ferramentas de trabalho para equipas distribuídas.";
       profile.configured = true;
     }
@@ -241,7 +242,7 @@ export async function mockRequest<T>(path: string, init?: RequestInit): Promise<
       const wsId=uid(), orgId=uid();
       db.workspaces.push({ id: wsId, name: body.organizationName, type:"ORGANIZATION", role:"OWNER", isDefault:true, slug: body.organizationName.toLowerCase().replace(/[^a-z0-9]+/g,'-') });
       db.organizations.push({ id: orgId, workspaceId: wsId, name: body.organizationName });
-      db.companyProfiles.push({ workspaceId: wsId, legalName: body.organizationName, taxId: "", sector: "", size: "", website: "", phone: "", address: "", city: "", country: "", description: "", configured: false, createdAt: now(), updatedAt: now() });
+      db.companyProfiles.push({ workspaceId: wsId, legalName: body.organizationName, taxId: "", sector: "", size: "", website: "", phone: "", address: "", city: "", country: "", countryCode: "", description: "", configured: false, createdAt: now(), updatedAt: now() });
       db.memberships.push({ workspaceId: wsId, userId:id, role:"OWNER", name:body.name, email:body.email, status:"ACTIVE", jobTitle: "", departmentId: null, phone: "", location: "", startDate: null, managerUserId: null, employmentType: "FULL_TIME", notes: "" });
     } else {
       const wsId=uid();
@@ -356,7 +357,7 @@ export async function mockRequest<T>(path: string, init?: RequestInit): Promise<
     const wsId=seg[1] ?? "";
     let profile = db.companyProfiles.find((p:Any)=>p.workspaceId===wsId);
     if (!profile) {
-      profile = { workspaceId: wsId, legalName: db.organizations.find((o:Any)=>o.workspaceId===wsId)?.name ?? db.workspaces.find((w:Any)=>w.id===wsId)?.name ?? "", taxId:"", sector:"", size:"", website:"", phone:"", address:"", city:"", country:"", description:"", configured:false, createdAt: now(), updatedAt: now() };
+      profile = { workspaceId: wsId, legalName: db.organizations.find((o:Any)=>o.workspaceId===wsId)?.name ?? db.workspaces.find((w:Any)=>w.id===wsId)?.name ?? "", taxId:"", sector:"", size:"", website:"", phone:"", address:"", city:"", country:"", countryCode:"", description:"", configured:false, createdAt: now(), updatedAt: now() };
       db.companyProfiles.push(profile); save(db);
     }
     const departments = db.departments.filter((d:Any)=>d.workspaceId===wsId);
@@ -373,7 +374,7 @@ export async function mockRequest<T>(path: string, init?: RequestInit): Promise<
     if (!["OWNER","ADMIN"].includes(actorRole)) { const e:any=new Error("Apenas owner ou administrador podem editar a empresa"); e.status=403; e.code="FORBIDDEN"; throw e; }
     let profile = db.companyProfiles.find((p:Any)=>p.workspaceId===wsId);
     if (!profile) { profile = { workspaceId: wsId, createdAt: now() }; db.companyProfiles.push(profile); }
-    const fields = ["legalName","taxId","sector","size","website","phone","address","city","country","description","configured"];
+    const fields = ["legalName","taxId","sector","size","website","phone","address","city","country","countryCode","description","configured"];
     for (const f of fields) if (body[f] !== undefined) profile[f] = body[f];
     profile.updatedAt = now();
     const org = db.organizations.find((o:Any)=>o.workspaceId===wsId);
