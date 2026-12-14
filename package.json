@@ -1,16 +1,16 @@
 {
-  "name": "workpulse-ai",
+  "name": "workplus",
   "private": true,
   "version": "0.1.0",
-  "description": "WORKPULSE AI - Intelligent Project, Team & Workflow Management Platform",
+  "description": "WORK+ - Project, Team & Workflow Management Platform",
   "workspaces": [
     "apps/*",
     "packages/*"
   ],
   "scripts": {
-    "dev": "npm run dev -w @workpulse/web",
+    "dev": "npm run dev -w @workplus/web",
     "dev:netlify": "npx netlify dev",
-    "build": "npm run build -w @workpulse/web",
+    "build": "npm run build -w @workplus/web",
     "typecheck": "npm run typecheck -ws --if-present",
     "lint": "npm run lint -ws --if-present",
     "test": "npm run test -ws --if-present",

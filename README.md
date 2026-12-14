@@ -104,7 +104,7 @@ npm install
 ### 2. Run the web app (demo mode)
 
 ```bash
-npm run dev -w @workpulse/web
+npm run dev -w @workplus/web
 ```
 
 The app will be available at the Vite local URL (usually `http://localhost:5173`).
@@ -116,9 +116,9 @@ If the API is not running, the frontend automatically uses the local demo/mock d
 Create an environment file for the API (for example `apps/api/.env`) with the required database/auth settings, then run:
 
 ```bash
-npm run db:migrate -w @workpulse/api
-npm run db:seed -w @workpulse/api
-npm run dev -w @workpulse/api
+npm run db:migrate -w @workplus/api
+npm run db:seed -w @workplus/api
+npm run dev -w @workplus/api
 ```
 
 The web app proxies `/api` to `http://localhost:8888` during development.
@@ -141,15 +141,15 @@ From the repository root:
 
 ```bash
 # Web
-npm run dev -w @workpulse/web
-npm run build -w @workpulse/web
-npm run typecheck -w @workpulse/web
+npm run dev -w @workplus/web
+npm run build -w @workplus/web
+npm run typecheck -w @workplus/web
 
 # API
-npm run dev -w @workpulse/api
-npm run build -w @workpulse/api
-npm run db:migrate -w @workpulse/api
-npm run db:seed -w @workpulse/api
+npm run dev -w @workplus/api
+npm run build -w @workplus/api
+npm run db:migrate -w @workplus/api
+npm run db:seed -w @workplus/api
 ```
 
 ## Netlify Deployment
@@ -158,7 +158,7 @@ This repository is ready for Netlify deployment of the **web frontend**.
 
 The included [`netlify.toml`](./netlify.toml) configures:
 
-- build command: `npm run build -w @workpulse/web`
+- build command: `npm run build -w @workplus/web`
 - publish directory: `apps/web/dist`
 - SPA redirect: `/* -> /index.html` (for React Router routes)
 
@@ -166,7 +166,7 @@ The included [`netlify.toml`](./netlify.toml) configures:
 
 If you configure manually in Netlify, use:
 
-- **Build command:** `npm run build -w @workpulse/web`
+- **Build command:** `npm run build -w @workplus/web`
 - **Publish directory:** `apps/web/dist`
 - **Node version:** 20
 
