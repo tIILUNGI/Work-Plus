@@ -2,7 +2,7 @@ const pt: Record<string, string> = {
   "dash.kicker": "Visão geral",
   "dash.greeting": "Olá, {name}.",
   "dash.welcome": "Bem-vindo de volta.",
-  "dash.subtitle": "Este é o estado real do seu espaço de trabalho — calculado a partir das tarefas e projetos que já existem.",
+  "dash.subtitle": "Projetos, tarefas e prazos da sua equipa, num só lugar.",
   "dash.newProject": "Novo projeto",
   "dash.viewReports": "Ver relatórios",
   "dash.error": "Não foi possível carregar os indicadores:",
@@ -17,8 +17,8 @@ const pt: Record<string, string> = {
   "dash.noOverdue": "Nenhuma tarefa atrasada",
   "dash.overdueTasks": "{n} tarefas atrasadas",
   "dash.summary": "Resumo do workspace",
-  "dash.summaryHint": "Distribuição real das tarefas por estado",
-  "dash.realData": "Dados reais",
+  "dash.summaryHint": "Distribuição das tarefas por estado",
+  "dash.realData": "Dados do workspace",
   "dash.done": "Concluídas",
   "dash.doing": "Em progresso",
   "dash.pending": "Pendentes",
@@ -74,19 +74,21 @@ const pt: Record<string, string> = {
   "notif.subtitle": "Atualizações do seu espaço de trabalho.",
   "notif.empty": "Sem notificações",
   "notif.emptyDesc": "Quando houver atividade importante, aparece aqui.",
+  "notif.footer": "As notificações são geradas pelas ações no seu espaço de trabalho.",
+  "notif.managePrefs": "Gerir preferências",
 
   "reports.title": "Relatórios",
-  "reports.subtitle": "Indicadores reais calculados a partir das suas tarefas e projetos.",
+  "reports.subtitle": "Indicadores calculados a partir das suas tarefas e projetos.",
 
   "ai.title": "Assistente IA",
-  "ai.subtitle": "Resumo e sugestões com base nos dados reais do workspace.",
+  "ai.subtitle": "Resumo e sugestões com base nos dados do seu workspace.",
 };
 
 const en: Record<string, string> = {
   "dash.kicker": "Overview",
   "dash.greeting": "Hi, {name}.",
   "dash.welcome": "Welcome back.",
-  "dash.subtitle": "This is the real state of your workspace — calculated from the tasks and projects that already exist.",
+  "dash.subtitle": "Your team's projects, tasks and deadlines, all in one place.",
   "dash.newProject": "New project",
   "dash.viewReports": "View reports",
   "dash.error": "Couldn't load metrics:",
@@ -101,8 +103,8 @@ const en: Record<string, string> = {
   "dash.noOverdue": "No overdue tasks",
   "dash.overdueTasks": "{n} overdue tasks",
   "dash.summary": "Workspace summary",
-  "dash.summaryHint": "Real distribution of tasks by status",
-  "dash.realData": "Real data",
+  "dash.summaryHint": "Task distribution by status",
+  "dash.realData": "Workspace data",
   "dash.done": "Done",
   "dash.doing": "In progress",
   "dash.pending": "Pending",
@@ -158,12 +160,14 @@ const en: Record<string, string> = {
   "notif.subtitle": "Updates from your workspace.",
   "notif.empty": "No notifications",
   "notif.emptyDesc": "When something important happens, it shows up here.",
+  "notif.footer": "Notifications come from activity in your workspace.",
+  "notif.managePrefs": "Manage preferences",
 
   "reports.title": "Reports",
-  "reports.subtitle": "Real metrics calculated from your tasks and projects.",
+  "reports.subtitle": "Metrics calculated from your tasks and projects.",
 
   "ai.title": "AI assistant",
-  "ai.subtitle": "Summary and suggestions based on real workspace data.",
+  "ai.subtitle": "Summary and suggestions based on your workspace data.",
 };
 
 export default { pt, en };

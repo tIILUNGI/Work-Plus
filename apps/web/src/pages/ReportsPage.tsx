@@ -233,7 +233,7 @@ export function ReportsPage() {
 
       <Card className="overflow-hidden">
         <div className="border-b border-white/[0.06] p-5">
-          <SectionHeading title="Progresso por projeto" hint="Conclusão real de cada projeto" />
+          <SectionHeading title={t("reports.byProject")} hint={t("reports.byProjectHint")} />
         </div>
 
         {loading ? (

@@ -192,9 +192,9 @@ export function NotificationsPage() {
       )}
 
       <p className="text-[11px] text-white/25">
-        As notificações são geradas pelas ações reais no workspace.{" "}
+        {t("notif.footer")}{" "}
         <Link to="/app/settings" className="text-brand-300/80 hover:text-brand-200">
-          Gerir preferências
+          {t("notif.managePrefs")}
         </Link>
       </p>
     </div>
