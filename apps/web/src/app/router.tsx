@@ -11,6 +11,9 @@ import { ProjectsPage } from "../pages/ProjectsPage";
 import { ProjectBoardPage } from "../pages/ProjectBoardPage";
 import { MyTasksPage } from "../pages/MyTasksPage";
 import { MembersPage } from "../pages/MembersPage";
+import { CompanyPage } from "../pages/CompanyPage";
+import { CompanySetupPage } from "../pages/CompanySetupPage";
+import { CommunicationPage } from "../pages/CommunicationPage";
 import { NotificationsPage } from "../pages/NotificationsPage";
 import { SettingsPage } from "../pages/SettingsPage";
 import { ReportsPage } from "../pages/ReportsPage";
@@ -33,6 +36,9 @@ export const router = createBrowserRouter([
       { path: "projects/:projectId", element: <ProjectBoardPage /> },
       { path: "my-tasks", element: <MyTasksPage /> },
       { path: "members", element: <MembersPage /> },
+      { path: "company", element: <CompanyPage /> },
+      { path: "company/setup", element: <CompanySetupPage /> },
+      { path: "communication", element: <CommunicationPage /> },
       { path: "notifications", element: <NotificationsPage /> },
       { path: "reports", element: <ReportsPage /> },
       { path: "ai", element: <AiPage /> },

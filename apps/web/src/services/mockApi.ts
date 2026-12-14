@@ -11,6 +11,7 @@ function seed() {
   const ownerId = uid(), managerId = uid(), memberId = uid();
   const wsId = uid(), orgId = uid();
   const p1 = uid(), p2 = uid();
+  const productDept = uid(), designDept = uid(), engineeringDept = uid();
   const statuses = (projectId: string) => [
     { id: uid(), projectId, name: "Backlog", key: "BACKLOG", color: "#6b7280", sortOrder: 0, isFinal: false },
     { id: uid(), projectId, name: "A Fazer", key: "TODO", color: "#3b82f6", sortOrder: 1, isFinal: false },
@@ -30,16 +31,42 @@ function seed() {
       { id: managerId, name: "Carlos Gestor", email: "gestor@workplus.demo", avatarUrl: null, emailVerifiedAt: now(), password: "Demo@12345" },
       { id: memberId, name: "Marta Membro", email: "membro@workplus.demo", avatarUrl: null, emailVerifiedAt: now(), password: "Demo@12345" },
     ],
-    workspaces: [{ id: wsId, name: "WORK+ Demo", type: "ORGANIZATION", role: "OWNER", isDefault: true, slug: "workplus-demo" }],
-    organizations: [{ id: orgId, workspaceId: wsId, name: "WORK+ Demo" }],
-    memberships: [
-      { workspaceId: wsId, userId: ownerId, role: "OWNER", name:"Ana Owner", email:"owner@workplus.demo", status:"ACTIVE" },
-      { workspaceId: wsId, userId: managerId, role: "MANAGER", name:"Carlos Gestor", email:"gestor@workplus.demo", status:"ACTIVE" },
-      { workspaceId: wsId, userId: memberId, role: "MEMBER", name:"Marta Membro", email:"membro@workplus.demo", status:"ACTIVE" },
+    workspaces: [{ id: wsId, name: "WORK+ Studio", type: "ORGANIZATION", role: "OWNER", isDefault: true, slug: "workplus-demo" }],
+    organizations: [{ id: orgId, workspaceId: wsId, name: "WORK+ Studio" }],
+    companyProfiles: [{
+      workspaceId: wsId,
+      legalName: "WORK+ Studio, Lda.",
+      taxId: "PT 509 123 456",
+      sector: "Tecnologia e produto",
+      size: "11-50",
+      website: "",
+      phone: "+351 210 000 000",
+      address: "Rua da Inovação 12",
+      city: "Lisboa",
+      country: "Portugal",
+      description: "Estúdio de produto e engenharia que constrói ferramentas de trabalho para equipas distribuídas.",
+      configured: true,
+      createdAt: now(),
+      updatedAt: now(),
+    }],
+    departments: [
+      { id: productDept, workspaceId: wsId, name: "Produto", description: "Estratégia, roadmap e descoberta de produto.", headUserId: managerId, color: "#2f6bff", createdAt: now() },
+      { id: designDept, workspaceId: wsId, name: "Design", description: "Experiência, interface e investigação com utilizadores.", headUserId: memberId, color: "#8b5cf6", createdAt: now() },
+      { id: engineeringDept, workspaceId: wsId, name: "Engenharia", description: "Plataforma, aplicações e infraestrutura.", headUserId: ownerId, color: "#10b981", createdAt: now() },
     ],
+    memberships: [
+      { workspaceId: wsId, userId: ownerId, role: "OWNER", name:"Ana Owner", email:"owner@workplus.demo", status:"ACTIVE", jobTitle: "CEO & Fundadora", departmentId: engineeringDept, phone: "+351 912 000 001", location: "Lisboa, PT", startDate: "2023-02-01", managerUserId: null, employmentType: "FULL_TIME", notes: "" },
+      { workspaceId: wsId, userId: managerId, role: "MANAGER", name:"Carlos Gestor", email:"gestor@workplus.demo", status:"ACTIVE", jobTitle: "Head of Product", departmentId: productDept, phone: "+351 912 000 002", location: "Lisboa, PT", startDate: "2023-05-15", managerUserId: ownerId, employmentType: "FULL_TIME", notes: "" },
+      { workspaceId: wsId, userId: memberId, role: "MEMBER", name:"Marta Membro", email:"membro@workplus.demo", status:"ACTIVE", jobTitle: "Product Designer", departmentId: designDept, phone: "+351 912 000 003", location: "Porto, PT", startDate: "2024-01-08", managerUserId: managerId, employmentType: "FULL_TIME", notes: "" },
+    ],
+    announcements: [
+      { id: uid(), workspaceId: wsId, title: "Nova política de trabalho híbrido", body: "A partir do próximo mês, passamos a ter três dias de presença no escritório e dois dias remotos. As equipas podem ajustar os dias dentro do departamento, desde que exista cobertura mínima.", authorUserId: ownerId, audience: "ALL", pinned: true, createdAt: new Date(Date.now() - 86400000 * 2).toISOString() },
+      { id: uid(), workspaceId: wsId, title: "Revisão trimestral de objetivos", body: "As chefias de departamento devem atualizar os objetivos do trimestre até sexta-feira. A revisão conjunta será na próxima segunda às 10:00.", authorUserId: managerId, audience: productDept, pinned: false, createdAt: new Date(Date.now() - 86400000).toISOString() },
+    ],
+    announcementComments: [],
     projects: [
-      { id: p1, workspaceId: wsId, organizationId: orgId, name: "Lançamento WORK+", description: "Projeto demo partilhado", type: "SHARED", visibility:"INTERNAL", status:"ACTIVE", priority:"HIGH", ownerUserId: ownerId, dueDate: null },
-      { id: p2, workspaceId: wsId, organizationId: orgId, name: "Plano Pessoal", description: "Projeto pessoal demo", type: "PERSONAL", visibility:"PRIVATE", status:"ACTIVE", priority:"MEDIUM", ownerUserId: ownerId, dueDate: null },
+      { id: p1, workspaceId: wsId, organizationId: orgId, name: "Lançamento WORK+", description: "Projeto partilhado da equipa de produto.", type: "SHARED", visibility:"INTERNAL", status:"ACTIVE", priority:"HIGH", ownerUserId: ownerId, dueDate: null },
+      { id: p2, workspaceId: wsId, organizationId: orgId, name: "Plano Pessoal", description: "Organização pessoal de prioridades.", type: "PERSONAL", visibility:"PRIVATE", status:"ACTIVE", priority:"MEDIUM", ownerUserId: ownerId, dueDate: null },
     ],
     statuses: [...s1, ...s2],
     tasks: [
@@ -51,16 +78,104 @@ function seed() {
       t(p2,wsId,orgId,"Organizar objetivos da semana","IN_PROGRESS",ownerId,"MEDIUM","2026-12-14"),
     ],
     notifications: [
-      { id: uid(), userId: ownerId, type:"task.assigned", title:"Bem-vindo ao WORK+ (Demo)", body:"Está a usar o modo demo local (localStorage).", data:{}, readAt:null, createdAt: now() }
+      { id: uid(), userId: ownerId, type:"task.assigned", title:"Bem-vindo ao WORK+", body:"A sua conta está pronta. Configure a empresa e convide a equipa para começar.", data:{}, readAt:null, createdAt: now() }
     ],
     invitations: [],
   };
 }
 
+/**
+ * Mantém instalações existentes compatíveis com o modelo de dados atual
+ * (empresa, departamentos, comunicação e perfis de funcionário).
+ */
+function upgrade(db: Any) {
+  let changed = false;
+  for (const key of ["companyProfiles", "departments", "announcements", "announcementComments", "invitations"]) {
+    if (!Array.isArray(db[key])) { db[key] = []; changed = true; }
+  }
+  if (!Array.isArray(db.notifications)) { db.notifications = []; changed = true; }
+
+  for (const ws of db.workspaces ?? []) {
+    if (ws.type !== "ORGANIZATION") continue;
+    if (!db.companyProfiles.some((p: Any) => p.workspaceId === ws.id)) {
+      db.companyProfiles.push({
+        workspaceId: ws.id,
+        legalName: db.organizations?.find((o: Any) => o.workspaceId === ws.id)?.name ?? ws.name,
+        taxId: "", sector: "", size: "", website: "", phone: "", address: "", city: "", country: "", description: "",
+        configured: false,
+        createdAt: now(),
+        updatedAt: now(),
+      });
+      changed = true;
+    }
+  }
+
+  const seeded = db.workspaces?.find((w: Any) => w.slug === "workplus-demo");
+  if (seeded && seeded.name === "WORK+ Demo") {
+    seeded.name = "WORK+ Studio";
+    const org = db.organizations?.find((o: Any) => o.workspaceId === seeded.id);
+    if (org) org.name = "WORK+ Studio";
+    changed = true;
+  }
+
+  // Dados iniciais ricos para o espaço de demonstração (empresa, equipas e comunicados).
+  if (seeded && !db.departments.some((d: Any) => d.workspaceId === seeded.id)) {
+    const owner = db.memberships.find((m: Any) => m.workspaceId === seeded.id && m.role === "OWNER");
+    const manager = db.memberships.find((m: Any) => m.workspaceId === seeded.id && m.role === "MANAGER");
+    const member = db.memberships.find((m: Any) => m.workspaceId === seeded.id && m.role === "MEMBER");
+    const productDept = uid(), designDept = uid(), engineeringDept = uid();
+    db.departments.push(
+      { id: productDept, workspaceId: seeded.id, name: "Produto", description: "Estratégia, roadmap e descoberta de produto.", headUserId: manager?.userId ?? null, color: "#2f6bff", createdAt: now() },
+      { id: designDept, workspaceId: seeded.id, name: "Design", description: "Experiência, interface e investigação com utilizadores.", headUserId: member?.userId ?? null, color: "#8b5cf6", createdAt: now() },
+      { id: engineeringDept, workspaceId: seeded.id, name: "Engenharia", description: "Plataforma, aplicações e infraestrutura.", headUserId: owner?.userId ?? null, color: "#10b981", createdAt: now() },
+    );
+    if (owner) { owner.jobTitle = owner.jobTitle || "CEO & Fundadora"; owner.departmentId = engineeringDept; owner.phone = owner.phone || "+351 912 000 001"; owner.location = owner.location || "Lisboa, PT"; owner.startDate = owner.startDate || "2023-02-01"; }
+    if (manager) { manager.jobTitle = manager.jobTitle || "Head of Product"; manager.departmentId = productDept; manager.phone = manager.phone || "+351 912 000 002"; manager.location = manager.location || "Lisboa, PT"; manager.managerUserId = owner?.userId ?? null; manager.startDate = manager.startDate || "2023-05-15"; }
+    if (member) { member.jobTitle = member.jobTitle || "Product Designer"; member.departmentId = designDept; member.phone = member.phone || "+351 912 000 003"; member.location = member.location || "Porto, PT"; member.managerUserId = manager?.userId ?? null; member.startDate = member.startDate || "2024-01-08"; }
+    const profile = db.companyProfiles.find((p: Any) => p.workspaceId === seeded.id);
+    if (profile) {
+      profile.legalName = profile.legalName || "WORK+ Studio, Lda.";
+      profile.taxId = profile.taxId || "PT 509 123 456";
+      profile.sector = profile.sector || "Tecnologia e produto";
+      profile.size = profile.size || "11-50";
+      profile.website = profile.website === "https://workplus.app" ? "" : (profile.website || "");
+      profile.phone = profile.phone || "+351 210 000 000";
+      profile.address = profile.address || "Rua da Inovação 12";
+      profile.city = profile.city || "Lisboa";
+      profile.country = profile.country || "Portugal";
+      profile.description = profile.description || "Estúdio de produto e engenharia que constrói ferramentas de trabalho para equipas distribuídas.";
+      profile.configured = true;
+    }
+    if (!db.announcements.some((a: Any) => a.workspaceId === seeded.id)) {
+      db.announcements.push(
+        { id: uid(), workspaceId: seeded.id, title: "Nova política de trabalho híbrido", body: "A partir do próximo mês, passamos a ter três dias de presença no escritório e dois dias remotos. As equipas podem ajustar os dias dentro do departamento, desde que exista cobertura mínima.", authorUserId: owner?.userId ?? "", audience: "ALL", pinned: true, createdAt: new Date(Date.now() - 86400000 * 2).toISOString() },
+        { id: uid(), workspaceId: seeded.id, title: "Revisão trimestral de objetivos", body: "As chefias de departamento devem atualizar os objetivos do trimestre até sexta-feira. A revisão conjunta será na próxima segunda às 10:00.", authorUserId: manager?.userId ?? owner?.userId ?? "", audience: productDept, pinned: false, createdAt: new Date(Date.now() - 86400000).toISOString() },
+      );
+    }
+    changed = true;
+  }
+
+  for (const m of db.memberships ?? []) {
+    for (const [key, value] of [["jobTitle", ""], ["departmentId", null], ["phone", ""], ["location", ""], ["startDate", null], ["managerUserId", null], ["employmentType", "FULL_TIME"], ["notes", ""]] as const) {
+      if (m[key as string] === undefined) { m[key as string] = value; changed = true; }
+    }
+  }
+
+  const demoNotif = db.notifications?.find((n: Any) => n.title === "Bem-vindo ao WORK+ (Demo)");
+  if (demoNotif) {
+    demoNotif.title = "Bem-vindo ao WORK+";
+    demoNotif.body = "A sua conta está pronta. Configure a empresa e convide a equipa para começar.";
+    changed = true;
+  }
+
+  if (changed) save(db);
+  return db;
+}
+
 function load() {
   const raw = localStorage.getItem(KEY);
   if (!raw) { const s = seed(); localStorage.setItem(KEY, JSON.stringify(s)); return s; }
-  try { return JSON.parse(raw); } catch { const s = seed(); localStorage.setItem(KEY, JSON.stringify(s)); return s; }
+  try { return upgrade(JSON.parse(raw)); } catch { const s = seed(); localStorage.setItem(KEY, JSON.stringify(s)); return s; }
 }
 function save(db: Any) { localStorage.setItem(KEY, JSON.stringify(db)); }
 function me(db: Any) { return db.users.find((u:Any)=>u.id===db.currentUserId); }
@@ -93,11 +208,12 @@ export async function mockRequest<T>(path: string, init?: RequestInit): Promise<
       const wsId=uid(), orgId=uid();
       db.workspaces.push({ id: wsId, name: body.organizationName, type:"ORGANIZATION", role:"OWNER", isDefault:true, slug: body.organizationName.toLowerCase().replace(/[^a-z0-9]+/g,'-') });
       db.organizations.push({ id: orgId, workspaceId: wsId, name: body.organizationName });
-      db.memberships.push({ workspaceId: wsId, userId:id, role:"OWNER", name:body.name, email:body.email, status:"ACTIVE" });
+      db.companyProfiles.push({ workspaceId: wsId, legalName: body.organizationName, taxId: "", sector: "", size: "", website: "", phone: "", address: "", city: "", country: "", description: "", configured: false, createdAt: now(), updatedAt: now() });
+      db.memberships.push({ workspaceId: wsId, userId:id, role:"OWNER", name:body.name, email:body.email, status:"ACTIVE", jobTitle: "", departmentId: null, phone: "", location: "", startDate: null, managerUserId: null, employmentType: "FULL_TIME", notes: "" });
     } else {
       const wsId=uid();
       db.workspaces.push({ id: wsId, name: `Workspace de ${body.name.split(" ")[0]}`, type:"PERSONAL", role:"OWNER", isDefault:true, slug: "pessoal-"+id.slice(0,6) });
-      db.memberships.push({ workspaceId: wsId, userId:id, role:"OWNER", name:body.name, email:body.email, status:"ACTIVE" });
+      db.memberships.push({ workspaceId: wsId, userId:id, role:"OWNER", name:body.name, email:body.email, status:"ACTIVE", jobTitle: "", departmentId: null, phone: "", location: "", startDate: null, managerUserId: null, employmentType: "FULL_TIME", notes: "" });
     }
     db.currentUserId = id; save(db); return ok({ user: pub(u), session:{expiresAt: now()} });
   }
@@ -119,11 +235,223 @@ export async function mockRequest<T>(path: string, init?: RequestInit): Promise<
     const ws = db.workspaces.filter((w:Any)=>db.memberships.some((m:Any)=>m.workspaceId===w.id && m.userId===uidMe)).map((w:Any)=>({ ...w, role: roleFor(db,w.id,uidMe) }));
     return ok(ws);
   }
+  const memberView = (m: Any) => {
+    const dep = db.departments.find((d: Any) => d.id === m.departmentId);
+    const mgr = m.managerUserId
+      ? db.memberships.find((x: Any) => x.workspaceId === m.workspaceId && x.userId === m.managerUserId)
+      : null;
+    return {
+      id: m.userId,
+      name: m.name,
+      email: m.email,
+      role: m.role,
+      status: m.status,
+      jobTitle: m.jobTitle ?? "",
+      departmentId: m.departmentId ?? null,
+      departmentName: dep?.name ?? null,
+      departmentColor: dep?.color ?? null,
+      phone: m.phone ?? "",
+      location: m.location ?? "",
+      startDate: m.startDate ?? null,
+      managerUserId: m.managerUserId ?? null,
+      managerName: mgr?.name ?? null,
+      employmentType: m.employmentType ?? "FULL_TIME",
+      notes: m.notes ?? "",
+    };
+  };
+
   if (seg[0]==="workspaces" && seg[2]==="members" && method==="GET") {
-    const wsId=seg[1] ?? ""; return ok(db.memberships.filter((m:Any)=>m.workspaceId===wsId).map((m:Any)=>({ id:m.userId, name:m.name, email:m.email, role:m.role, status:m.status })));
+    const wsId=seg[1] ?? "";
+    return ok(db.memberships.filter((m:Any)=>m.workspaceId===wsId).map(memberView));
+  }
+  if (seg[0]==="workspaces" && seg[2]==="members" && method==="POST") {
+    const wsId=seg[1] ?? "";
+    const actorRole = roleFor(db, wsId, uidMe);
+    if (!["OWNER","ADMIN","MANAGER"].includes(actorRole)) { const e:any=new Error("Não tem permissão para adicionar membros"); e.status=403; e.code="FORBIDDEN"; throw e; }
+    if (!body.name || !body.email) err("Nome e email são obrigatórios");
+    if (db.memberships.some((m:Any)=>m.workspaceId===wsId && m.email===body.email)) err("Já existe um membro com este email");
+    let usr = db.users.find((x:Any)=>x.email===body.email);
+    if (!usr) { usr = { id: uid(), name: body.name, email: body.email, avatarUrl: null, emailVerifiedAt: null, password: uid() }; db.users.push(usr); }
+    const membership = {
+      workspaceId: wsId, userId: usr.id, role: body.role || "MEMBER", name: body.name, email: body.email,
+      status: body.invite === false ? "ACTIVE" : "INVITED",
+      jobTitle: body.jobTitle || "", departmentId: body.departmentId || null, phone: body.phone || "",
+      location: body.location || "", startDate: body.startDate || null, managerUserId: body.managerUserId || null,
+      employmentType: body.employmentType || "FULL_TIME", notes: body.notes || "",
+    };
+    db.memberships.push(membership);
+    if (membership.status === "INVITED") {
+      db.invitations.push({ id: uid(), workspaceId: wsId, email: body.email, role: membership.role, status: "PENDING", name: body.name, departmentId: membership.departmentId, jobTitle: membership.jobTitle });
+    }
+    save(db);
+    return ok(memberView(membership));
+  }
+  if (seg[0]==="workspaces" && seg[2]==="members" && seg.length===4 && method==="PATCH") {
+    const wsId=seg[1] ?? "", targetId=seg[3] ?? "";
+    const actorRole = roleFor(db, wsId, uidMe);
+    if (!["OWNER","ADMIN","MANAGER"].includes(actorRole)) { const e:any=new Error("Não tem permissão para editar membros"); e.status=403; e.code="FORBIDDEN"; throw e; }
+    const mem = db.memberships.find((m:Any)=>m.workspaceId===wsId && m.userId===targetId);
+    if (!mem) err("Membro não encontrado");
+    const fields = ["role","jobTitle","departmentId","phone","location","startDate","managerUserId","employmentType","notes","status"];
+    for (const f of fields) if (body[f] !== undefined) mem[f] = body[f] === "" && (f==="departmentId"||f==="managerUserId"||f==="startDate") ? null : body[f];
+    if (body.name !== undefined) mem.name = body.name;
+    if (body.email !== undefined) mem.email = body.email;
+    const usr = db.users.find((x:Any)=>x.id===targetId);
+    if (usr) { if (body.name !== undefined) usr.name = body.name; if (body.email !== undefined) usr.email = body.email; }
+    save(db);
+    return ok(memberView(mem));
+  }
+  if (seg[0]==="workspaces" && seg[2]==="members" && seg.length===4 && method==="DELETE") {
+    const wsId=seg[1] ?? "", targetId=seg[3] ?? "";
+    if (targetId === uidMe) err("Não pode remover a sua própria conta");
+    const mem = db.memberships.find((m:Any)=>m.workspaceId===wsId && m.userId===targetId);
+    if (!mem) err("Membro não encontrado");
+    if (mem.role === "OWNER") err("O proprietário do espaço não pode ser removido");
+    db.memberships = db.memberships.filter((m:Any)=>!(m.workspaceId===wsId && m.userId===targetId));
+    db.invitations = db.invitations.filter((i:Any)=>!(i.workspaceId===wsId && i.email===mem.email));
+    save(db);
+    return ok({ removed: true });
   }
   if (seg[0]==="workspaces" && seg[2]==="invitations" && method==="GET") return ok(db.invitations.filter((i:Any)=>i.workspaceId===(seg[1]??"")));
-  if (seg[0]==="workspaces" && seg[2]==="invitations" && method==="POST") { const inv={id:uid(), workspaceId:seg[1]??"", email:body.email, role:body.role, status:"PENDING"}; db.invitations.push(inv); save(db); return ok({ invitation: inv, devToken:"demo-token" }); }
+  if (seg[0]==="workspaces" && seg[2]==="invitations" && method==="POST") {
+    const inv = { id:uid(), workspaceId:seg[1]??"", email:body.email, role:body.role, status:"PENDING", name: body.name || "", departmentId: body.departmentId || null, jobTitle: body.jobTitle || "" };
+    db.invitations.push(inv); save(db); return ok({ invitation: inv, devToken: `inv_${inv.id.slice(0, 10)}` });
+  }
+
+  // company profile
+  if (seg[0]==="workspaces" && seg[2]==="company" && method==="GET") {
+    const wsId=seg[1] ?? "";
+    let profile = db.companyProfiles.find((p:Any)=>p.workspaceId===wsId);
+    if (!profile) {
+      profile = { workspaceId: wsId, legalName: db.organizations.find((o:Any)=>o.workspaceId===wsId)?.name ?? db.workspaces.find((w:Any)=>w.id===wsId)?.name ?? "", taxId:"", sector:"", size:"", website:"", phone:"", address:"", city:"", country:"", description:"", configured:false, createdAt: now(), updatedAt: now() };
+      db.companyProfiles.push(profile); save(db);
+    }
+    const departments = db.departments.filter((d:Any)=>d.workspaceId===wsId);
+    return ok({ ...profile, stats: {
+      members: db.memberships.filter((m:Any)=>m.workspaceId===wsId).length,
+      departments: departments.length,
+      departmentsWithHead: departments.filter((d:Any)=>!!d.headUserId).length,
+      announcements: db.announcements.filter((a:Any)=>a.workspaceId===wsId).length,
+    }});
+  }
+  if (seg[0]==="workspaces" && seg[2]==="company" && method==="PATCH") {
+    const wsId=seg[1] ?? "";
+    const actorRole = roleFor(db, wsId, uidMe);
+    if (!["OWNER","ADMIN"].includes(actorRole)) { const e:any=new Error("Apenas owner ou administrador podem editar a empresa"); e.status=403; e.code="FORBIDDEN"; throw e; }
+    let profile = db.companyProfiles.find((p:Any)=>p.workspaceId===wsId);
+    if (!profile) { profile = { workspaceId: wsId, createdAt: now() }; db.companyProfiles.push(profile); }
+    const fields = ["legalName","taxId","sector","size","website","phone","address","city","country","description","configured"];
+    for (const f of fields) if (body[f] !== undefined) profile[f] = body[f];
+    profile.updatedAt = now();
+    const org = db.organizations.find((o:Any)=>o.workspaceId===wsId);
+    if (org && body.legalName) org.name = body.legalName;
+    const ws = db.workspaces.find((w:Any)=>w.id===wsId);
+    if (ws && body.legalName) ws.name = body.legalName;
+    save(db);
+    return ok(profile);
+  }
+
+  // departments
+  if (seg[0]==="workspaces" && seg[2]==="departments" && seg.length===3 && method==="GET") {
+    const wsId=seg[1] ?? "";
+    return ok(db.departments.filter((d:Any)=>d.workspaceId===wsId).map((d:Any)=>{
+      const head = db.memberships.find((m:Any)=>m.workspaceId===wsId && m.userId===d.headUserId);
+      return { ...d, headName: head?.name ?? null, headJobTitle: head?.jobTitle ?? null, memberCount: db.memberships.filter((m:Any)=>m.workspaceId===wsId && m.departmentId===d.id).length };
+    }));
+  }
+  if (seg[0]==="workspaces" && seg[2]==="departments" && seg.length===3 && method==="POST") {
+    const wsId=seg[1] ?? "";
+    const actorRole = roleFor(db, wsId, uidMe);
+    if (!["OWNER","ADMIN","MANAGER"].includes(actorRole)) { const e:any=new Error("Sem permissão para criar departamentos"); e.status=403; e.code="FORBIDDEN"; throw e; }
+    if (!body.name || !String(body.name).trim()) err("Indique o nome do departamento");
+    if (db.departments.some((d:Any)=>d.workspaceId===wsId && d.name.toLowerCase()===String(body.name).trim().toLowerCase())) err("Já existe um departamento com este nome");
+    const dep = { id: uid(), workspaceId: wsId, name: String(body.name).trim(), description: body.description || "", headUserId: body.headUserId || null, color: body.color || "#2f6bff", createdAt: now() };
+    db.departments.push(dep); save(db);
+    return ok(dep);
+  }
+  if (seg[0]==="workspaces" && seg[2]==="departments" && seg.length===4 && method==="PATCH") {
+    const wsId=seg[1] ?? "", depId=seg[3] ?? "";
+    const actorRole = roleFor(db, wsId, uidMe);
+    if (!["OWNER","ADMIN","MANAGER"].includes(actorRole)) { const e:any=new Error("Sem permissão para editar departamentos"); e.status=403; e.code="FORBIDDEN"; throw e; }
+    const dep = db.departments.find((d:Any)=>d.workspaceId===wsId && d.id===depId);
+    if (!dep) err("Departamento não encontrado");
+    for (const f of ["name","description","headUserId","color"]) if (body[f] !== undefined) dep[f] = body[f] === "" && f === "headUserId" ? null : body[f];
+    save(db);
+    return ok(dep);
+  }
+  if (seg[0]==="workspaces" && seg[2]==="departments" && seg.length===4 && method==="DELETE") {
+    const wsId=seg[1] ?? "", depId=seg[3] ?? "";
+    const actorRole = roleFor(db, wsId, uidMe);
+    if (!["OWNER","ADMIN","MANAGER"].includes(actorRole)) { const e:any=new Error("Sem permissão para remover departamentos"); e.status=403; e.code="FORBIDDEN"; throw e; }
+    const hasMembers = db.memberships.some((m:Any)=>m.workspaceId===wsId && m.departmentId===depId);
+    if (hasMembers) err("Mova os membros deste departamento antes de o remover");
+    db.departments = db.departments.filter((d:Any)=>!(d.workspaceId===wsId && d.id===depId));
+    save(db);
+    return ok({ removed: true });
+  }
+
+  // internal communication / announcements
+  if (seg[0]==="workspaces" && seg[2]==="announcements" && seg.length===3 && method==="GET") {
+    const wsId=seg[1] ?? "";
+    const items = db.announcements.filter((a:Any)=>a.workspaceId===wsId).map((a:Any)=>{
+      const author = db.memberships.find((m:Any)=>m.workspaceId===wsId && m.userId===a.authorUserId);
+      const dep = a.audience && a.audience !== "ALL" ? db.departments.find((d:Any)=>d.id===a.audience) : null;
+      return {
+        ...a,
+        authorName: author?.name ?? "WORK+",
+        authorRole: author?.role ?? "MEMBER",
+        authorJobTitle: author?.jobTitle ?? "",
+        audienceName: dep?.name ?? null,
+        commentCount: db.announcementComments.filter((c:Any)=>c.announcementId===a.id).length,
+        canManage: a.authorUserId === uidMe || ["OWNER","ADMIN"].includes(roleFor(db, wsId, uidMe)),
+      };
+    }).sort((a:Any,b:Any)=> (b.pinned?1:0)-(a.pinned?1:0) || String(b.createdAt).localeCompare(String(a.createdAt)));
+    return ok(items);
+  }
+  if (seg[0]==="workspaces" && seg[2]==="announcements" && seg.length===3 && method==="POST") {
+    const wsId=seg[1] ?? "";
+    const actorRole = roleFor(db, wsId, uidMe);
+    if (!["OWNER","ADMIN","MANAGER"].includes(actorRole)) { const e:any=new Error("Apenas gestores podem publicar comunicados"); e.status=403; e.code="FORBIDDEN"; throw e; }
+    if (!body.title || !body.body) err("Título e mensagem são obrigatórios");
+    const ann = { id: uid(), workspaceId: wsId, title: body.title, body: body.body, authorUserId: uidMe, audience: body.audience || "ALL", pinned: !!body.pinned, createdAt: now() };
+    db.announcements.push(ann); save(db);
+    return ok(ann);
+  }
+  if (seg[0]==="workspaces" && seg[2]==="announcements" && seg.length===4 && method==="PATCH") {
+    const wsId=seg[1] ?? "", annId=seg[3] ?? "";
+    const ann = db.announcements.find((a:Any)=>a.workspaceId===wsId && a.id===annId);
+    if (!ann) err("Comunicado não encontrado");
+    const actorRole = roleFor(db, wsId, uidMe);
+    if (!(ann.authorUserId === uidMe || ["OWNER","ADMIN"].includes(actorRole))) { const e:any=new Error("Sem permissão para editar este comunicado"); e.status=403; e.code="FORBIDDEN"; throw e; }
+    for (const f of ["title","body","audience","pinned"]) if (body[f] !== undefined) ann[f] = body[f];
+    save(db);
+    return ok(ann);
+  }
+  if (seg[0]==="workspaces" && seg[2]==="announcements" && seg.length===4 && method==="DELETE") {
+    const wsId=seg[1] ?? "", annId=seg[3] ?? "";
+    const ann = db.announcements.find((a:Any)=>a.workspaceId===wsId && a.id===annId);
+    if (!ann) err("Comunicado não encontrado");
+    const actorRole = roleFor(db, wsId, uidMe);
+    if (!(ann.authorUserId === uidMe || ["OWNER","ADMIN"].includes(actorRole))) { const e:any=new Error("Sem permissão para remover este comunicado"); e.status=403; e.code="FORBIDDEN"; throw e; }
+    db.announcements = db.announcements.filter((a:Any)=>!(a.workspaceId===wsId && a.id===annId));
+    db.announcementComments = db.announcementComments.filter((c:Any)=>c.announcementId!==annId);
+    save(db);
+    return ok({ removed: true });
+  }
+  if (seg[0]==="workspaces" && seg[2]==="announcements" && seg[4]==="comments" && method==="GET") {
+    const annId=seg[3] ?? "";
+    return ok(db.announcementComments.filter((c:Any)=>c.announcementId===annId).map((c:Any)=>{
+      const usr = db.memberships.find((m:Any)=>m.workspaceId===seg[1] && m.userId===c.userId);
+      return { ...c, userName: usr?.name ?? "WORK+", userJobTitle: usr?.jobTitle ?? "" };
+    }).sort((a:Any,b:Any)=>String(a.createdAt).localeCompare(String(b.createdAt))));
+  }
+  if (seg[0]==="workspaces" && seg[2]==="announcements" && seg[4]==="comments" && method==="POST") {
+    if (!body.body) err("Escreva um comentário");
+    const comment = { id: uid(), announcementId: seg[3] ?? "", userId: uidMe, body: body.body, createdAt: now() };
+    db.announcementComments.push(comment); save(db);
+    const usr = db.memberships.find((m:Any)=>m.workspaceId===seg[1] && m.userId===uidMe);
+    return ok({ ...comment, userName: usr?.name ?? "WORK+", userJobTitle: usr?.jobTitle ?? "" });
+  }
   if (seg[0]==="workspaces" && seg[2]==="projects" && method==="GET") {
     const wsId=seg[1] ?? ""; return ok(db.projects.filter((pr:Any)=>pr.workspaceId===wsId && (pr.type!=="PERSONAL" || pr.ownerUserId===uidMe)));
   }

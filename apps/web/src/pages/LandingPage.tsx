@@ -441,7 +441,7 @@ export function LandingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-paper-100 font-sans text-slateink-900 antialiased">
+    <div className="landing-shell min-h-screen bg-paper-100 font-sans text-slateink-900 antialiased">
       {/* ------------------------------- HERO ------------------------------- */}
       <section className="relative overflow-hidden bg-night-800">
         <div className="pointer-events-none absolute left-1/2 top-[-20%] h-[620px] w-[980px] -translate-x-1/2 rounded-full bg-iris-600/[0.16] blur-[160px]" />
@@ -463,11 +463,20 @@ export function LandingPage() {
             </nav>
 
             <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setLang(lang === "pt" ? "en" : "pt")}
+                className="hidden h-9 items-center rounded-full border border-white/10 px-3 text-[10px] font-semibold tracking-wide text-white/55 transition hover:bg-white/[0.06] hover:text-white sm:inline-flex"
+                aria-label={t("common.language")}
+                title={t("common.language")}
+              >
+                {lang.toUpperCase()}
+              </button>
               <Link
                 to="/login"
                 className="hidden rounded-full bg-gradient-to-r from-[#7aa2ff] to-iris-500 px-5 py-2 text-[12.5px] font-semibold text-white shadow-[0_14px_30px_-14px_rgba(116,96,247,0.9)] transition hover:brightness-110 sm:inline-flex"
               >
-                Entrar
+                {t("landing.nav.login")}
               </Link>
               <button
                 type="button"

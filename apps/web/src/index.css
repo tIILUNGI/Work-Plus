@@ -318,3 +318,20 @@ button {
 [data-theme="light"] .app-shell .bg-grid { background-image: linear-gradient(to right, rgba(15,23,42,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(15,23,42,0.05) 1px, transparent 1px); }
 [data-theme="light"] .app-shell header.sticky { background: rgba(255,255,255,0.88) !important; }
 [data-theme="light"] .app-shell .shadow-card { box-shadow: 0 18px 40px -28px rgba(15,23,42,.18) !important; }
+[data-theme="light"] .app-shell [class*="text-brand-1"],
+[data-theme="light"] .app-shell [class*="text-brand-2"],
+[data-theme="light"] .app-shell [class*="text-brand-3"] { color: #1f55e8 !important; }
+[data-theme="light"] .app-shell [class*="text-mint-1"],
+[data-theme="light"] .app-shell [class*="text-mint-2"],
+[data-theme="light"] .app-shell [class*="text-mint-3"],
+[data-theme="light"] .app-shell [class*="text-mint-4"] { color: #15803d !important; }
+[data-theme="light"] .app-shell [class*="text-amber-2"],
+[data-theme="light"] .app-shell [class*="text-amber-3"] { color: #a16207 !important; }
+[data-theme="light"] .app-shell [class*="text-rose-2"],
+[data-theme="light"] .app-shell [class*="text-rose-3"] { color: #be123c !important; }
+[data-theme="light"] .app-shell [class*="text-violet-2"],
+[data-theme="light"] .app-shell [class*="text-violet-3"] { color: #6d28d9 !important; }
+[data-theme="light"] .app-shell [class*="text-cyan-2"],
+[data-theme="light"] .app-shell [class*="text-cyan-3"] { color: #0e7490 !important; }
+[data-theme="light"] .app-shell .badge { background-clip: padding-box; }
+

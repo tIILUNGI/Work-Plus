@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   ListChecks,
   LogOut,
+  Megaphone,
   Menu,
   Moon,
   Search,
@@ -35,7 +36,9 @@ const sectionDefs = [
     { to: "/app/my-tasks", labelKey: "nav.myTasks", icon: ListChecks },
   ]},
   { labelKey: "nav.collab", items: [
+    { to: "/app/company", labelKey: "nav.company", icon: Building2 },
     { to: "/app/members", labelKey: "nav.members", icon: Users },
+    { to: "/app/communication", labelKey: "nav.communication", icon: Megaphone },
     { to: "/app/notifications", labelKey: "nav.notifications", icon: Bell },
   ]},
   { labelKey: "nav.insights", items: [
@@ -144,7 +147,7 @@ export function AppShell() {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-5 bg-[var(--bg)]">
         <div className="animate-pulse">
-          <WorkPlusLogo size="md" />
+          <WorkPlusLogo size="md" tone={theme === "light" ? "onLight" : "onDark"} />
         </div>
         <div className="text-[12px] text-white/35">{t("shell.loading")}</div>
       </div>
@@ -176,7 +179,7 @@ export function AppShell() {
         >
           <div className="flex h-16 shrink-0 items-center justify-between px-5">
             <Link to="/app/dashboard" aria-label="WORK+ início">
-              <WorkPlusLogo size="sm" showTagline />
+              <WorkPlusLogo size="sm" showTagline tone={theme === "light" ? "onLight" : "onDark"} />
             </Link>
             <button
               onClick={() => setSidebarOpen(false)}
@@ -224,7 +227,7 @@ export function AppShell() {
                     >
                       <Icon size={17} className="shrink-0" />
                       <span className="flex-1">{label}</span>
-                      {label === "Notificações" && unread > 0 && (
+                      {to === "/app/notifications" && unread > 0 && (
                         <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-500 px-1.5 text-[10px] font-bold text-white">
                           {unread}
                         </span>
@@ -338,7 +341,7 @@ export function AppShell() {
             </div>
           </header>
 
-          <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+          <main className="w-full min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8 2xl:px-10">
 
             <Outlet />
           </main>

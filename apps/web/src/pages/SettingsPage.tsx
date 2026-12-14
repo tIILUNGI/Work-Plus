@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   BadgeCheck,
@@ -7,10 +6,8 @@ import {
   KeyRound,
   LogOut,
   Moon,
-  RefreshCw,
   ShieldCheck,
   Sun,
-  Trash2,
   UserRound,
 } from "lucide-react";
 import { useAuthStore } from "../stores/auth";
@@ -28,14 +25,6 @@ export function SettingsPage() {
   const setTheme = usePrefs((s) => s.setTheme);
   const { t } = useT();
   const navigate = useNavigate();
-  const [resetting, setResetting] = useState(false);
-
-  function resetDemo() {
-    if (!window.confirm(t("settings.resetConfirm"))) return;
-    setResetting(true);
-    localStorage.removeItem("workplus_demo_v1");
-    window.location.reload();
-  }
 
   const isPt = lang === "pt";
 

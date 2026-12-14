@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
 import { WorkPlusLogo } from "./Logo";
 import { cn } from "./ui";
-import { usePrefs } from "../stores/prefs";
 import { useT } from "../i18n";
 
 export function AuthLayout({
@@ -20,10 +19,8 @@ export function AuthLayout({
   wide?: boolean;
 }) {
   const { t } = useT();
-  const lang = usePrefs((s) => s.lang);
-  const setLang = usePrefs((s) => s.setLang);
   return (
-    <div className="relative min-h-screen overflow-hidden bg-night-800 text-white">
+    <div className="auth-shell relative min-h-screen overflow-hidden bg-night-800 text-white">
       <div className="pointer-events-none absolute -left-32 top-[-12%] h-[520px] w-[520px] rounded-full bg-iris-600/20 blur-[140px]" />
       <div className="pointer-events-none absolute -right-24 bottom-[-18%] h-[460px] w-[460px] rounded-full bg-aqua-500/12 blur-[130px]" />
 
@@ -38,19 +35,19 @@ export function AuthLayout({
 
           <div className="relative max-w-[520px]">
             <h2 className="text-[38px] font-bold leading-[1.03] tracking-[-0.04em] text-white xl:text-[44px]">
-              O trabalho da sua equipa,
+              {t("auth.brand.title1")}
               <br />
               <span className="bg-gradient-to-r from-aqua-300 via-[#6f8bff] to-iris-400 bg-clip-text text-transparent">
-                finalmente em sintonia.
+                {t("auth.brand.title2")}
               </span>
             </h2>
             <p className="mt-5 max-w-[380px] text-[13.5px] leading-[1.85] text-white/40">
-              Projetos, tarefas e indicadores num só espaço de trabalho — para equipas que querem ver o progresso real.
+              {t("auth.brand.body")}
             </p>
           </div>
 
           <div className="relative text-[10px] font-semibold uppercase tracking-[0.3em] text-white/20">
-            WORK+ · Plataforma de trabalho
+            {t("auth.brand.footer")}
           </div>
         </div>
 
@@ -62,13 +59,6 @@ export function AuthLayout({
                 <WorkPlusLogo size="md" />
               </Link>
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setLang(lang === "pt" ? "en" : "pt")}
-                  className="inline-flex items-center rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[11px] font-medium text-white/40 transition hover:border-white/20 hover:text-white/80"
-                >
-                  {lang === "pt" ? "EN" : "PT"}
-                </button>
                 <Link
                   to="/"
                   className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[11px] font-medium text-white/40 transition hover:border-white/20 hover:text-white/80"
@@ -91,7 +81,7 @@ export function AuthLayout({
             </div>
 
             <p className="mt-6 text-center text-[11px] text-white/20">
-              © {new Date().getFullYear()} WORK+ · Planeie. Colabore. Alcance.
+              © {new Date().getFullYear()} WORK+ · {t("auth.copyright")}
             </p>
           </div>
         </div>

@@ -25,7 +25,7 @@ export function BusinessRegisterPage() {
     try {
       const data = await api.post<{ user: any }>("/api/v1/auth/register/organization", { name, email, password, organizationName });
       setUser(data.user);
-      nav("/app/dashboard");
+      nav("/app/company/setup");
     } catch (err) {
       setError(err instanceof ApiRequestError ? err.message : t("auth.register.error"));
     } finally {
