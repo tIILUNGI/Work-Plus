@@ -177,6 +177,40 @@ export async function mockRequest<T>(path: string, init?: RequestInit): Promise<
   if (seg[0]==="tasks" && method==="PATCH") { const t=db.tasks.find((x:Any)=>x.id===seg[1]); if(!t) err("Tarefa não encontrada"); Object.assign(t, body, {updatedAt:now()}); save(db); return ok(t); }
   if (seg[0]==="tasks" && seg[2]==="comments") { return ok([]); }
 
+  // AI (test/local assistant based on real workspace data)
+  if (seg[0]==="workspaces" && seg[2]==="ai" && method==="POST") {
+    const wsId = seg[1];
+    const ts = db.tasks.filter((t:Any)=>t.workspaceId===wsId);
+    const ps = db.projects.filter((p:Any)=>p.workspaceId===wsId);
+    const members = db.memberships.filter((m:Any)=>m.workspaceId===wsId);
+    const overdue = ts.filter((t:Any)=>!!t.dueDate && t.dueDate < today() && t.statusKey!=="DONE" && !t.completedAt);
+    const pending = ts.filter((t:Any)=>!(t.statusKey==="DONE"||t.completedAt));
+    const done = ts.filter((t:Any)=>t.statusKey==="DONE"||t.completedAt);
+    const inProgress = ts.filter((t:Any)=>t.statusKey==="IN_PROGRESS");
+    const prompt = String(body.prompt || body.message || "").toLowerCase();
+    const lang = String(body.lang || "pt");
+    const isPt = lang !== "en";
+    const lines = [];
+    if (isPt) {
+      lines.push(`Resumo do workspace: ${ps.length} projeto(s), ${ts.length} tarefa(s), ${members.length} membro(s).`);
+      lines.push(`Estado: ${done.length} concluída(s), ${inProgress.length} em progresso, ${pending.length} pendente(s), ${overdue.length} atrasada(s).`);
+      if (overdue.length) lines.push(`Atenção: há ${overdue.length} tarefa(s) atrasada(s). Priorize revisão de prazos e responsáveis.`);
+      else lines.push("Sem tarefas atrasadas no momento.");
+      if (pending.length) lines.push(`Próximo passo sugerido: concluir as ${Math.min(3,pending.length)} tarefa(s) pendentes mais prioritárias.`);
+      if (prompt.includes("risco") || prompt.includes("risk")) lines.push(`Risco atual: ${overdue.length ? "médio/alto por atrasos" : "baixo"}.`);
+      if (prompt.includes("resumo") || prompt.includes("summary") || prompt.includes("semana")) lines.push("Resumo semanal: foque em fechar tarefas em progresso e destravar pendentes.");
+    } else {
+      lines.push(`Workspace summary: ${ps.length} project(s), ${ts.length} task(s), ${members.length} member(s).`);
+      lines.push(`Status: ${done.length} done, ${inProgress.length} in progress, ${pending.length} pending, ${overdue.length} overdue.`);
+      if (overdue.length) lines.push(`Attention: ${overdue.length} overdue task(s). Prioritize deadline and owner review.`);
+      else lines.push("No overdue tasks right now.");
+      if (pending.length) lines.push(`Suggested next step: close the top ${Math.min(3,pending.length)} pending task(s).`);
+      if (prompt.includes("risk")) lines.push(`Current risk: ${overdue.length ? "medium/high due to overdue items" : "low"}.`);
+      if (prompt.includes("summary") || prompt.includes("week")) lines.push("Weekly summary: focus on finishing in-progress work and unblocking pending tasks.");
+    }
+    return ok({ reply: lines.join("\n"), meta: { projects: ps.length, tasks: ts.length, overdue: overdue.length, pending: pending.length, done: done.length } });
+  }
+
   // notifications
   if (p==="/notifications" && method==="GET") return ok(db.notifications.filter((n:Any)=>n.userId===u?.id));
   if (seg[0]==="notifications" && seg[2]==="read") { const n=db.notifications.find((x:Any)=>x.id===seg[1]); if(n) n.readAt=now(); save(db); return ok({read:true}); }

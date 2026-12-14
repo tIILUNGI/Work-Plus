@@ -11,9 +11,11 @@ import {
   ListChecks,
   LogOut,
   Menu,
+  Moon,
   Search,
   Settings,
   Sparkles,
+  Sun,
   Users,
   X,
 } from "lucide-react";
@@ -304,11 +306,12 @@ export function AppShell() {
                 <button
                   type="button"
                   onClick={toggleTheme}
-                  className="hidden h-9 items-center rounded-lg border border-white/[0.08] bg-white/[0.025] px-2.5 text-[10px] font-semibold tracking-wide text-white/55 transition hover:bg-white/[0.07] hover:text-white sm:inline-flex"
+                  className="hidden h-9 items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.025] px-2.5 text-[10px] font-semibold tracking-wide text-white/55 transition hover:bg-white/[0.07] hover:text-white sm:inline-flex"
                   aria-label={t("shell.theme")}
                   title={t("shell.theme")}
                 >
-                  {theme === "dark" ? t("shell.light") : t("shell.dark")}
+                  {theme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
+                  <span className="hidden lg:inline">{theme === "dark" ? t("shell.light") : t("shell.dark")}</span>
                 </button>
 
                 <Link
