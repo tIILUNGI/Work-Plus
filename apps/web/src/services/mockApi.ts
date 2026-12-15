@@ -8,10 +8,10 @@ function now() { return new Date().toISOString(); }
 function today() { return new Date().toISOString().slice(0,10); }
 
 const defaultStatuses = (projectId: string) => [
-  { id: uid(), projectId, name: "Atribu?do", key: "ASSIGNED", color: "#06b6d4", sortOrder: 0, isFinal: false },
+  { id: uid(), projectId, name: "Atribuído", key: "ASSIGNED", color: "#06b6d4", sortOrder: 0, isFinal: false },
   { id: uid(), projectId, name: "Aberto", key: "TODO", color: "#3b82f6", sortOrder: 1, isFinal: false },
   { id: uid(), projectId, name: "Em andamento", key: "IN_PROGRESS", color: "#f59e0b", sortOrder: 2, isFinal: false },
-  { id: uid(), projectId, name: "Conclu?do", key: "DONE", color: "#10b981", sortOrder: 3, isFinal: true },
+  { id: uid(), projectId, name: "Concluído", key: "DONE", color: "#10b981", sortOrder: 3, isFinal: true },
   { id: uid(), projectId, name: "Arquivado", key: "ARCHIVED", color: "#64748b", sortOrder: 4, isFinal: true },
 ];
 
@@ -86,7 +86,7 @@ function seed() {
       { id: uid(), workspaceId: wsId, type: "general", name: "Geral", departmentId: null, memberIds: [ownerId, managerId, memberId], createdAt: now(), updatedAt: now() },
       { id: uid(), workspaceId: wsId, type: "department", name: "Produto", departmentId: null, memberIds: [ownerId, managerId], createdAt: now(), updatedAt: now() },
       { id: uid(), workspaceId: wsId, type: "department", name: "Engenharia", departmentId: null, memberIds: [memberId], createdAt: now(), updatedAt: now() },
-      { id: uid(), workspaceId: wsId, type: "department", name: "Opera??es", departmentId: null, memberIds: [ownerId], createdAt: now(), updatedAt: now() },
+      { id: uid(), workspaceId: wsId, type: "department", name: "Operações", departmentId: null, memberIds: [ownerId], createdAt: now(), updatedAt: now() },
     ],
     chatMessages: [],
   };
@@ -240,8 +240,8 @@ const ensureDueNotifications = (db: Any) => {
   const nowIso = now();
   for (const t of (db.tasks || [])) {
     if (!t.assigneeUserId) continue;
-    if (isOverdue(t)) notifyOnce(db, { id: uid(), userId: t.assigneeUserId, type: "task.overdue", title: "Tarefa atrasada", body: `A tarefa "${t.title}" passou do prazo e ainda n?o foi conclu?da.`, data: { taskId: t.id, projectId: t.projectId }, readAt: null, createdAt: nowIso });
-    else if (isNearEnd(t)) notifyOnce(db, { id: uid(), userId: t.assigneeUserId, type: "task.near_due", title: "Prazo a aproximar-se", body: `A tarefa "${t.title}" est? pr?xima do prazo final (${t.dueDate}).`, data: { taskId: t.id, projectId: t.projectId }, readAt: null, createdAt: nowIso });
+    if (isOverdue(t)) notifyOnce(db, { id: uid(), userId: t.assigneeUserId, type: "task.overdue", title: "Tarefa atrasada", body: `A tarefa "${t.title}" passou do prazo e ainda não foi concluída.`, data: { taskId: t.id, projectId: t.projectId }, readAt: null, createdAt: nowIso });
+    else if (isNearEnd(t)) notifyOnce(db, { id: uid(), userId: t.assigneeUserId, type: "task.near_due", title: "Prazo a aproximar-se", body: `A tarefa "${t.title}" está próxima do prazo final (${t.dueDate}).`, data: { taskId: t.id, projectId: t.projectId }, readAt: null, createdAt: nowIso });
   }
   for (const pr of (db.projects || [])) {
     const target = pr.responsibleUserId || pr.ownerUserId;
@@ -251,7 +251,7 @@ const ensureDueNotifications = (db: Any) => {
     const diff = due - nowT;
     const done = pr.status === "COMPLETED" || pr.status === "ARCHIVED";
     if (diff < 0 && !done) notifyOnce(db, { id: uid(), userId: target, type: "project.overdue", title: "Projeto atrasado", body: `O projeto "${pr.name}" passou do prazo final.`, data: { projectId: pr.id }, readAt: null, createdAt: nowIso });
-    else if (diff >= 0 && diff <= 2 * 24 * 60 * 60 * 1000 && !done) notifyOnce(db, { id: uid(), userId: target, type: "project.near_due", title: "Projeto perto do fim", body: `O projeto "${pr.name}" est? pr?ximo do prazo final (${pr.dueDate}).`, data: { projectId: pr.id }, readAt: null, createdAt: nowIso });
+    else if (diff >= 0 && diff <= 2 * 24 * 60 * 60 * 1000 && !done) notifyOnce(db, { id: uid(), userId: target, type: "project.near_due", title: "Projeto perto do fim", body: `O projeto "${pr.name}" está próximo do prazo final (${pr.dueDate}).`, data: { projectId: pr.id }, readAt: null, createdAt: nowIso });
   }
 };
 const enrichTask = (db: Any, t: Any) => {
@@ -547,7 +547,7 @@ export async function mockRequest<T>(path: string, init?: RequestInit): Promise<
     const sts = defaultStatuses(proj.id);
     db.statuses.push(...sts);
     if (proj.responsibleUserId && proj.responsibleUserId !== u.id) {
-      db.notifications.push({ id: uid(), userId: proj.responsibleUserId, type:"project.assigned", title:"Novo projeto atribu?do", body:`Foi-lhe atribu?do o projeto "${proj.name}".`, data:{ projectId: proj.id }, readAt:null, createdAt: now() });
+      db.notifications.push({ id: uid(), userId: proj.responsibleUserId, type:"project.assigned", title:"Novo projeto atribuído", body:`Foi-lhe atribuído o projeto "${proj.name}".`, data:{ projectId: proj.id }, readAt:null, createdAt: now() });
     }
     save(db); return ok(proj);
   }
@@ -573,7 +573,7 @@ export async function mockRequest<T>(path: string, init?: RequestInit): Promise<
   }
   // projects
   if (seg[0]==="projects" && seg.length===2 && method==="GET") {
-    const pr = db.projects.find((x:Any)=>x.id===seg[1]); if(!pr) err("Projeto n?o encontrado");
+    const pr = db.projects.find((x:Any)=>x.id===seg[1]); if(!pr) err("Projeto não encontrado");
     const sts = db.statuses.filter((s:Any)=>s.projectId===pr.id).sort((a:Any,b:Any)=>a.sortOrder-b.sortOrder);
     const dep = (db.departments||[]).find((d:Any)=>d.id===pr.departmentId);
     const responsible = db.users.find((x:Any)=>x.id===(pr.responsibleUserId||pr.ownerUserId));
@@ -585,7 +585,7 @@ export async function mockRequest<T>(path: string, init?: RequestInit): Promise<
     return ok(list);
   }
     if (seg[0]==="projects" && seg[2]==="tasks" && method==="POST") {
-    const pr = db.projects.find((x:Any)=>x.id===seg[1]); if(!pr) err("Projeto n?o encontrado");
+    const pr = db.projects.find((x:Any)=>x.id===seg[1]); if(!pr) err("Projeto não encontrado");
     const role = roleFor(db, pr.workspaceId, u.id);
     let assigneeUserId = body.assigneeUserId ?? null;
     if (assigneeUserId && !canAssign(role, u.id, assigneeUserId)) err("Membros s? podem autoatribuir tarefas");
@@ -593,16 +593,16 @@ export async function mockRequest<T>(path: string, init?: RequestInit): Promise<
     const task = { id:uid(), workspaceId:pr.workspaceId, organizationId:pr.organizationId, projectId:pr.id, statusKey, title:body.title, description:body.description||"", priority:body.priority||"MEDIUM", creatorUserId:u.id, assigneeUserId, responsibleUserId: body.responsibleUserId || assigneeUserId || null, departmentId: body.departmentId||null, startDate:body.startDate||null, dueDate:body.dueDate||null, completedAt:null, evidence: Array.isArray(body.evidence)? body.evidence : [], comment: body.comment||"", createdAt:now(), updatedAt:now() };
     db.tasks.push(task);
     if (assigneeUserId && assigneeUserId !== u.id) {
-      db.notifications.push({ id: uid(), userId: assigneeUserId, type:"task.assigned", title:"Nova tarefa atribu?da", body:`Foi-lhe atribu?da a tarefa \"${task.title}\".`, data:{ taskId: task.id, projectId: pr.id }, readAt:null, createdAt: now() });
+      db.notifications.push({ id: uid(), userId: assigneeUserId, type:"task.assigned", title:"Nova tarefa atribuída", body:`Foi-lhe atribuída a tarefa \"${task.title}\".`, data:{ taskId: task.id, projectId: pr.id }, readAt:null, createdAt: now() });
     }
     save(db); return ok(enrichTask(db, task));
   }
   // tasks
-  if (seg[0]==="tasks" && seg.length===2 && method==="GET") { const t=db.tasks.find((x:Any)=>x.id===seg[1]); if(!t) err("Tarefa n?o encontrada"); return ok({ ...enrichTask(db,t), comments:[], activity:[] }); }
-  if (seg[0]==="tasks" && seg[2]==="transition" && method==="POST") { const t=db.tasks.find((x:Any)=>x.id===seg[1]); if(!t) err("Tarefa n?o encontrada"); t.statusKey=body.statusKey; t.completedAt = (body.statusKey==="DONE" || body.statusKey==="ARCHIVED") ? (t.completedAt || now()) : null; t.updatedAt=now(); save(db); return ok(enrichTask(db,t)); }
-  if (seg[0]==="tasks" && seg[2]==="self-assign" && method==="POST") { const t=db.tasks.find((x:Any)=>x.id===seg[1]); if(!t) err("Tarefa n?o encontrada"); t.assigneeUserId=u.id; if(!t.responsibleUserId) t.responsibleUserId=u.id; if(t.statusKey==="TODO") t.statusKey="ASSIGNED"; t.updatedAt=now(); save(db); return ok(enrichTask(db,t)); }
-  if (seg[0]==="tasks" && seg[2]==="assign" && method==="POST") { const t=db.tasks.find((x:Any)=>x.id===seg[1]); if(!t) err("Tarefa n?o encontrada"); const role=roleFor(db,t.workspaceId,u.id); if(!canAssign(role,u.id,body.userId)) { const e:any=new Error("N?o tem permiss?o para atribuir tarefas a outros utilizadores"); e.status=403; e.code="FORBIDDEN"; throw e; } t.assigneeUserId=body.userId; t.responsibleUserId = body.userId; if(t.statusKey==="TODO") t.statusKey="ASSIGNED"; t.updatedAt=now(); if (body.userId && body.userId !== u.id) db.notifications.push({ id: uid(), userId: body.userId, type:"task.assigned", title:"Nova tarefa atribu?da", body:`Foi-lhe atribu?da a tarefa "${t.title}".`, data:{ taskId: t.id, projectId: t.projectId }, readAt:null, createdAt: now() }); save(db); return ok(enrichTask(db,t)); }
-  if (seg[0]==="tasks" && method==="PATCH") { const t=db.tasks.find((x:Any)=>x.id===seg[1]); if(!t) err("Tarefa n?o encontrada"); const prevAssignee = t.assigneeUserId; Object.assign(t, body, {updatedAt:now()}); if (body.statusKey) t.completedAt = (body.statusKey==="DONE"||body.statusKey==="ARCHIVED") ? (t.completedAt||now()) : null; if (Array.isArray(body.evidence)) t.evidence = body.evidence; if (body.assigneeUserId && body.assigneeUserId !== prevAssignee) { if (t.statusKey==="TODO") t.statusKey = "ASSIGNED"; if (body.assigneeUserId !== u.id) db.notifications.push({ id: uid(), userId: body.assigneeUserId, type:"task.assigned", title:"Nova tarefa atribu?da", body:`Foi-lhe atribu?da a tarefa "${t.title}".`, data:{ taskId: t.id, projectId: t.projectId }, readAt:null, createdAt: now() }); } save(db); return ok(enrichTask(db,t)); }
+  if (seg[0]==="tasks" && seg.length===2 && method==="GET") { const t=db.tasks.find((x:Any)=>x.id===seg[1]); if(!t) err("Tarefa não encontrada"); return ok({ ...enrichTask(db,t), comments:[], activity:[] }); }
+  if (seg[0]==="tasks" && seg[2]==="transition" && method==="POST") { const t=db.tasks.find((x:Any)=>x.id===seg[1]); if(!t) err("Tarefa não encontrada"); t.statusKey=body.statusKey; t.completedAt = (body.statusKey==="DONE" || body.statusKey==="ARCHIVED") ? (t.completedAt || now()) : null; t.updatedAt=now(); save(db); return ok(enrichTask(db,t)); }
+  if (seg[0]==="tasks" && seg[2]==="self-assign" && method==="POST") { const t=db.tasks.find((x:Any)=>x.id===seg[1]); if(!t) err("Tarefa não encontrada"); t.assigneeUserId=u.id; if(!t.responsibleUserId) t.responsibleUserId=u.id; if(t.statusKey==="TODO") t.statusKey="ASSIGNED"; t.updatedAt=now(); save(db); return ok(enrichTask(db,t)); }
+  if (seg[0]==="tasks" && seg[2]==="assign" && method==="POST") { const t=db.tasks.find((x:Any)=>x.id===seg[1]); if(!t) err("Tarefa não encontrada"); const role=roleFor(db,t.workspaceId,u.id); if(!canAssign(role,u.id,body.userId)) { const e:any=new Error("Não tem permissão para atribuir tarefas a outros utilizadores"); e.status=403; e.code="FORBIDDEN"; throw e; } t.assigneeUserId=body.userId; t.responsibleUserId = body.userId; if(t.statusKey==="TODO") t.statusKey="ASSIGNED"; t.updatedAt=now(); if (body.userId && body.userId !== u.id) db.notifications.push({ id: uid(), userId: body.userId, type:"task.assigned", title:"Nova tarefa atribuída", body:`Foi-lhe atribuída a tarefa "${t.title}".`, data:{ taskId: t.id, projectId: t.projectId }, readAt:null, createdAt: now() }); save(db); return ok(enrichTask(db,t)); }
+  if (seg[0]==="tasks" && method==="PATCH") { const t=db.tasks.find((x:Any)=>x.id===seg[1]); if(!t) err("Tarefa não encontrada"); const prevAssignee = t.assigneeUserId; Object.assign(t, body, {updatedAt:now()}); if (body.statusKey) t.completedAt = (body.statusKey==="DONE"||body.statusKey==="ARCHIVED") ? (t.completedAt||now()) : null; if (Array.isArray(body.evidence)) t.evidence = body.evidence; if (body.assigneeUserId && body.assigneeUserId !== prevAssignee) { if (t.statusKey==="TODO") t.statusKey = "ASSIGNED"; if (body.assigneeUserId !== u.id) db.notifications.push({ id: uid(), userId: body.assigneeUserId, type:"task.assigned", title:"Nova tarefa atribuída", body:`Foi-lhe atribuída a tarefa "${t.title}".`, data:{ taskId: t.id, projectId: t.projectId }, readAt:null, createdAt: now() }); } save(db); return ok(enrichTask(db,t)); }
   if (seg[0]==="tasks" && seg[2]==="comments") { return ok([]); }
 
   // chat

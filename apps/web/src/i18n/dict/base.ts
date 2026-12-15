@@ -133,7 +133,7 @@ const pt = {
 const en: typeof pt = {
   "nav.main": "Principal",
   "nav.collab": "Colabora??o",
-  "nav.insights": "An?lise",
+  "nav.insights": "Análise",
   "nav.dashboard": "Dashboard",
   "nav.projects": "Projects",
   "nav.myTasks": "My tasks",

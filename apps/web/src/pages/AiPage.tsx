@@ -29,7 +29,7 @@ export function AiPage() {
     } catch (e: any) {
       if (e instanceof ApiRequestError && e.code === "AI_NOT_CONFIGURED") {
         setError(lang === "pt"
-          ? "A liga??o AI n?o est? configurada neste ambiente. No Netlify, ative o AI Gateway (ou defina OPENAI_API_KEY/OPENAI_BASE_URL)."
+          ? "A ligação AI não está configurada neste ambiente. No Netlify, ative o AI Gateway (ou defina OPENAI_API_KEY/OPENAI_BASE_URL)."
           : "AI is not configured in this environment. In Netlify, enable AI Gateway (or set OPENAI_API_KEY/OPENAI_BASE_URL).");
       } else {
         setError(e?.message ?? (lang === "pt" ? "Erro ao contactar a IA." : "Error contacting AI."));

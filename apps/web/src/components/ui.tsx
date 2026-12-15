@@ -9,7 +9,7 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 const STATUS_LABELS = {
-  pt: { BACKLOG: "Backlog", ASSIGNED: "Atribu?da", TODO: "Aberta", IN_PROGRESS: "Em andamento", IN_REVIEW: "Em revis?o", DONE: "Conclu?da", ARCHIVED: "Arquivada", OVERDUE: "Atrasada" },
+  pt: { BACKLOG: "Backlog", ASSIGNED: "Atribuída", TODO: "Aberta", IN_PROGRESS: "Em andamento", IN_REVIEW: "Em revisão", DONE: "Concluída", ARCHIVED: "Arquivada", OVERDUE: "Atrasada" },
   en: { BACKLOG: "Backlog", ASSIGNED: "Assigned", TODO: "Open", IN_PROGRESS: "In progress", IN_REVIEW: "In review", DONE: "Completed", ARCHIVED: "Archived", OVERDUE: "Overdue" },
 } as const;
 
