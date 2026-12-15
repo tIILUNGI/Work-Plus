@@ -551,6 +551,22 @@ export async function mockRequest<T>(path: string, init?: RequestInit): Promise<
     }
     save(db); return ok(proj);
   }
+  if (seg[0]==="workspaces" && seg[2]==="analytics" && method==="GET") {
+    const wsId = seg[1];
+    ensureDueNotifications(db); save(db);
+    const ts = db.tasks.filter((t:Any)=>t.workspaceId===wsId);
+    const ps = db.projects.filter((p:Any)=>p.workspaceId===wsId && (p.type!=="PERSONAL" || p.ownerUserId===uidMe));
+    const mine = ts.filter((t:Any)=>t.assigneeUserId===uidMe);
+    const total = ts.length;
+    const completed = ts.filter((t:Any)=>isDoneLike(t)).length;
+    const overdueCount = ts.filter(isOverdue).length;
+    return ok({
+      totals: { projects: ps.length, tasks: total, completed, pending: ts.filter((t:Any)=>!isDoneLike(t)).length, inProgress: ts.filter((t:Any)=>t.statusKey==="IN_PROGRESS").length, overdue: overdueCount },
+      personal: { assigned: mine.length, completed: mine.filter((t:Any)=>isDoneLike(t)).length, pending: mine.filter((t:Any)=>!isDoneLike(t)).length, overdue: mine.filter(isOverdue).length, inProgress: mine.filter((t:Any)=>t.statusKey==="IN_PROGRESS").length },
+      rates: { completionRate: total ? Math.round((completed/total)*100) : 0, overdueRate: total ? Math.round((overdueCount/total)*100) : 0 }
+    });
+  }
+
   if (seg[0]==="workspaces" && seg[2]==="my-tasks" && method==="GET") {
     ensureDueNotifications(db); save(db);
     return ok(db.tasks.filter((t:Any)=>t.workspaceId===seg[1] && t.assigneeUserId===u?.id).map((t:Any)=>enrichTask(db,t)));
