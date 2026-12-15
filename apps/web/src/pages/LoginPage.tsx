@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { api, ApiRequestError } from "../services/api";
@@ -15,6 +15,33 @@ export function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const secretClicks = useRef<{ n: number; t: number }>({ n: 0, t: 0 });
+
+  function fillDemo() {
+    setEmail("owner@workplus.demo");
+    setPassword("Demo@12345");
+    setError(null);
+  }
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.ctrlKey && e.altKey && e.key.toLowerCase() === "d") {
+        e.preventDefault();
+        fillDemo();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  function onSecretClick() {
+    const now = Date.now();
+    const s = secretClicks.current;
+    if (now - s.t > 1500) { s.n = 0; }
+    s.n += 1;
+    s.t = now;
+    if (s.n >= 5) { s.n = 0; fillDemo(); }
+  }
 
   async function signIn(nextEmail: string, nextPassword: string) {
     setError(null);
@@ -83,7 +110,9 @@ export function LoginPage() {
         <label className="block">
           <span className="label">{t("auth.password")}</span>
           <div className="relative">
-            <Lock size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-white/25" />
+            <button type="button" tabIndex={-1} aria-hidden="true" onClick={onSecretClick} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/25 hover:text-white/35">
+              <Lock size={15} />
+            </button>
             <input
               className="input input-icon pr-11"
               type={showPassword ? "text" : "password"}
