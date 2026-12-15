@@ -45,14 +45,14 @@ async function requireAuth(c: Context<Env>) {
 app.get("/health", (c) => c.json(ok({ status: "ok", service: "workpulse-ai" })));
 
 // Auth
-app.post("/auth/register/personal", async (c) => { const input = await parseBody(c, personalRegisterSchema); const r = await registerPersonal(input, getReqMeta(c)); setCookie(c, COOKIE_NAME, r.session.token, cookieOpts(r.session.expiresAt)); const { session, ...data } = r; return c.json(ok({ ...data, session: { expiresAt: session.expiresAt } }), 201); });
-app.post("/auth/register/organization", async (c) => { const input = await parseBody(c, organizationRegisterSchema); const r = await registerOrganization(input, getReqMeta(c)); setCookie(c, COOKIE_NAME, r.session.token, cookieOpts(r.session.expiresAt)); const { session, ...data } = r; return c.json(ok({ ...data, session: { expiresAt: session.expiresAt } }), 201); });
-app.post("/auth/login", async (c) => { const input = await parseBody(c, loginSchema); const r = await loginService(input, getReqMeta(c)); setCookie(c, COOKIE_NAME, r.session.token, cookieOpts(r.session.expiresAt)); return c.json(ok({ user: r.user, session: { expiresAt: r.session.expiresAt } })); });
+app.post("/auth/register/personal", async (c) => { authRateLimit(c, "register", 10, 10 * 60_000); const input = await parseBody(c, personalRegisterSchema); const r = await registerPersonal(input, getReqMeta(c)); setCookie(c, COOKIE_NAME, r.session.token, cookieOpts(r.session.expiresAt)); const { session, ...data } = r; return c.json(ok({ ...data, session: { expiresAt: session.expiresAt } }), 201); });
+app.post("/auth/register/organization", async (c) => { authRateLimit(c, "register-org", 10, 10 * 60_000); const input = await parseBody(c, organizationRegisterSchema); const r = await registerOrganization(input, getReqMeta(c)); setCookie(c, COOKIE_NAME, r.session.token, cookieOpts(r.session.expiresAt)); const { session, ...data } = r; return c.json(ok({ ...data, session: { expiresAt: session.expiresAt } }), 201); });
+app.post("/auth/login", async (c) => { authRateLimit(c, "login", 10, 60_000); const input = await parseBody(c, loginSchema); const r = await loginService(input, getReqMeta(c)); setCookie(c, COOKIE_NAME, r.session.token, cookieOpts(r.session.expiresAt)); return c.json(ok({ user: r.user, session: { expiresAt: r.session.expiresAt } })); });
 app.post("/auth/logout", async (c) => { const token = getCookie(c, COOKIE_NAME); if (token) await revokeSession(token).catch(() => undefined); deleteCookie(c, COOKIE_NAME, { path: "/" }); return c.json(ok({ loggedOut: true })); });
 app.get("/auth/me", async (c) => { const s = await requireAuth(c); return c.json(ok(await getMe(s.user.id))); });
 app.post("/auth/verify-email", async (c) => { const { token } = await parseBody(c, verifyEmailSchema); return c.json(ok(await verifyEmail(token))); });
-app.post("/auth/forgot-password", async (c) => { const { email } = await parseBody(c, forgotPasswordSchema); return c.json(ok(await requestPasswordReset(email))); });
-app.post("/auth/reset-password", async (c) => { const { token, password } = await parseBody(c, resetPasswordSchema); return c.json(ok(await resetPassword(token, password))); });
+app.post("/auth/forgot-password", async (c) => { authRateLimit(c, "forgot", 5, 10 * 60_000); const { email } = await parseBody(c, forgotPasswordSchema); return c.json(ok(await requestPasswordReset(email))); });
+app.post("/auth/reset-password", async (c) => { authRateLimit(c, "reset", 10, 10 * 60_000); const { token, password } = await parseBody(c, resetPasswordSchema); return c.json(ok(await resetPassword(token, password))); });
 app.post("/auth/invitations/accept", async (c) => { const input = await parseBody(c, acceptInvitationSchema); const r = await acceptInvitation(input.token, { name: input.name, password: input.password }); setCookie(c, COOKIE_NAME, r.session.token, cookieOpts(r.session.expiresAt)); const { session, ...data } = r; return c.json(ok({ ...data, session: { expiresAt: session.expiresAt } })); });
 
 // Workspaces / org
@@ -96,13 +96,20 @@ app.get("/workspaces/:workspaceId/my-tasks", async (c) => { const s = await requ
 app.get("/workspaces/:workspaceId/analytics", async (c) => { const s = await requireAuth(c); return c.json(ok(await getWorkspaceAnalytics(s.user.id, c.req.param("workspaceId")))); });
 
 // AI (Netlify AI Gateway)
-const aiHits = new Map<string, { count: number; resetAt: number }>();
-function aiRateLimit(key: string, limit = 20, windowMs = 60_000) {
+const rateHits = new Map<string, { count: number; resetAt: number }>();
+function rateLimit(key: string, limit: number, windowMs: number, message: string) {
   const now = Date.now();
-  const entry = aiHits.get(key);
-  if (!entry || entry.resetAt < now) { aiHits.set(key, { count: 1, resetAt: now + windowMs }); return; }
+  const entry = rateHits.get(key);
+  if (!entry || entry.resetAt < now) { rateHits.set(key, { count: 1, resetAt: now + windowMs }); return; }
   entry.count += 1;
-  if (entry.count > limit) throw Errors.tooManyRequests("AI rate limit exceeded. Please wait a moment and try again.");
+  if (entry.count > limit) throw Errors.tooManyRequests(message);
+}
+function aiRateLimit(key: string, limit = 20, windowMs = 60_000) {
+  return rateLimit(key, limit, windowMs, "AI rate limit exceeded. Please wait a moment and try again.");
+}
+function authRateLimit(c: any, scope: string, limit: number, windowMs: number) {
+  const ip = c.req.header("x-nf-client-connection-ip") || c.req.header("x-forwarded-for") || "unknown";
+  return rateLimit(`auth:${scope}:${ip}`, limit, windowMs, "Too many attempts. Please wait and try again.");
 }
 
 async function buildWorkspaceSnapshot(userId: string, workspaceId: string): Promise<WorkspaceAiSnapshot> {

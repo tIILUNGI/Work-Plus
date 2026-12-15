@@ -37,16 +37,25 @@ import {
 import type { Member } from "../types/company";
 
 type Status = { id: string; name: string; key: string; color: string; sortOrder: number; isFinal: boolean };
+type Evidence = { type: "link" | "file"; name: string; url: string };
 type Task = {
   id: string;
   title: string;
   description: string | null;
   priority: string;
   statusKey: string;
+  startDate?: string | null;
   dueDate: string | null;
   assigneeUserId: string | null;
+  responsibleUserId?: string | null;
+  departmentId?: string | null;
+  comment?: string | null;
+  evidence?: Evidence[];
   assignee?: { id: string; name: string } | null;
+  responsible?: { id: string; name: string } | null;
+  department?: { id: string; name: string } | null;
   isOverdue?: boolean;
+  isNearEnd?: boolean;
   completedAt?: string | null;
   createdAt?: string;
   updatedAt?: string;
@@ -315,9 +324,16 @@ export function ProjectBoardPage() {
   const [title, setTitle] = useState("");
   const [priority, setPriority] = useState("MEDIUM");
   const [statusKey, setStatusKey] = useState("TODO");
+  const [startDate, setStartDate] = useState("");
   const [dueDate, setDueDate] = useState("");
   const [description, setDescription] = useState("");
   const [assigneeUserId, setAssigneeUserId] = useState("");
+  const [responsibleUserId, setResponsibleUserId] = useState("");
+  const [departmentId, setDepartmentId] = useState("");
+  const [comment, setComment] = useState("");
+  const [evidence, setEvidence] = useState<Evidence[]>([]);
+  const [evName, setEvName] = useState("");
+  const [evUrl, setEvUrl] = useState("");
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
   const boardScrollRef = useRef<HTMLDivElement | null>(null);
@@ -352,9 +368,33 @@ export function ProjectBoardPage() {
     void load();
   }, [projectId]);
 
+  function resetTaskForm() {
+    setTitle(""); setDescription(""); setStartDate(""); setDueDate(""); setPriority("MEDIUM");
+    setStatusKey(statuses.find((s) => !s.isFinal)?.key ?? "TODO"); setAssigneeUserId(""); setResponsibleUserId(""); setDepartmentId(""); setComment(""); setEvidence([]); setEvName(""); setEvUrl("");
+  }
+
+  function addEvidenceLink() {
+    const url = evUrl.trim();
+    if (!url) return;
+    setEvidence((prev) => [...prev, { type: "link", name: evName.trim() || url, url }]);
+    setEvName(""); setEvUrl("");
+  }
+
+  async function addEvidenceFile(file: File | null) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const url = String(reader.result || "");
+      setEvidence((prev) => [...prev, { type: "file", name: file.name, url }]);
+    };
+    reader.readAsDataURL(file);
+  }
+
   async function createTask(e: React.FormEvent) {
     e.preventDefault();
     if (!projectId || !title.trim()) return;
+    if (!startDate || !dueDate) { setError("Defina a data de início e a data final da tarefa."); return; }
+    if (dueDate < startDate) { setError("A data final deve ser igual ou posterior à data de início."); return; }
     setCreating(true);
     setError(null);
     try {
@@ -362,16 +402,16 @@ export function ProjectBoardPage() {
         title: title.trim(),
         priority,
         statusKey,
+        startDate: startDate || null,
         dueDate: dueDate || null,
         description: description.trim(),
         assigneeUserId: assigneeUserId || null,
+        responsibleUserId: responsibleUserId || assigneeUserId || null,
+        departmentId: departmentId || null,
+        comment: comment.trim(),
+        evidence,
       });
-      setTitle("");
-      setDescription("");
-      setDueDate("");
-      setPriority("MEDIUM");
-      setStatusKey("TODO");
-      setAssigneeUserId("");
+      resetTaskForm();
       setCreateOpen(false);
       await load();
     } catch (e) {
@@ -413,6 +453,15 @@ export function ProjectBoardPage() {
   async function selfAssign(taskId: string) {
     try {
       await api.post(`/api/v1/tasks/${taskId}/self-assign`);
+      await load();
+    } catch (e) {
+      setError(e instanceof ApiRequestError ? e.message : t("board.errorMove"));
+    }
+  }
+
+  async function patchTask(taskId: string, patch: Partial<Task>) {
+    try {
+      await api.patch(`/api/v1/tasks/${taskId}`, patch);
       await load();
     } catch (e) {
       setError(e instanceof ApiRequestError ? e.message : t("board.errorMove"));
@@ -779,17 +828,23 @@ export function ProjectBoardPage() {
 
               <div className="space-y-3">
                 <div className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-white/[0.02] px-3.5 py-3">
-                  <span className="inline-flex items-center gap-2 text-[12px] text-white/40">
-                    <CalendarDays size={14} /> {t("board.due")}
-                  </span>
-                  <span className="text-[12.5px] font-medium text-white/75">
-                    {formatDate(selected.dueDate, locale) ?? t("tasks.noDue")}
-                  </span>
+                  <span className="inline-flex items-center gap-2 text-[12px] text-white/40"><CalendarDays size={14} /> {t("board.startDate")}</span>
+                  <span className="text-[12.5px] font-medium text-white/75">{formatDate(selected.startDate || null, locale) ?? "—"}</span>
                 </div>
                 <div className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-white/[0.02] px-3.5 py-3">
-                  <span className="inline-flex items-center gap-2 text-[12px] text-white/40">
-                    <Users size={14} /> {t("board.assignee")}
-                  </span>
+                  <span className="inline-flex items-center gap-2 text-[12px] text-white/40"><CalendarDays size={14} /> {t("board.endDate")}</span>
+                  <span className={cn("text-[12.5px] font-medium", selected.isOverdue ? "text-rose-300" : "text-white/75")}>{formatDate(selected.dueDate, locale) ?? t("tasks.noDue")}</span>
+                </div>
+                <div className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-white/[0.02] px-3.5 py-3">
+                  <span className="inline-flex items-center gap-2 text-[12px] text-white/40"><Users size={14} /> {t("board.responsible")}</span>
+                  <span className="text-[12.5px] font-medium text-white/75">{selected.responsible?.name || selected.assignee?.name || t("board.notAssigned")}</span>
+                </div>
+                <div className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-white/[0.02] px-3.5 py-3">
+                  <span className="inline-flex items-center gap-2 text-[12px] text-white/40"><Users size={14} /> {t("board.department")}</span>
+                  <span className="text-[12.5px] font-medium text-white/75">{selected.department?.name || "—"}</span>
+                </div>
+                <div className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-white/[0.02] px-3.5 py-3">
+                  <span className="inline-flex items-center gap-2 text-[12px] text-white/40"><Users size={14} /> {t("board.assignee")}</span>
                   {selected.assignee ? (
                     <span className="inline-flex items-center gap-2 text-[12.5px] font-medium text-white/75">
                       <Avatar name={selected.assignee.name} size="xs" /> {selected.assignee.name}
@@ -798,9 +853,38 @@ export function ProjectBoardPage() {
                     <span className="text-[12.5px] text-white/35">{t("board.notAssigned")}</span>
                   )}
                 </div>
+                <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] px-3.5 py-3">
+                  <div className="text-[12px] text-white/40">{t("board.dueState")}</div>
+                  <div className={cn("mt-1 text-[12.5px] font-medium", selected.isOverdue ? "text-rose-300" : selected.isNearEnd ? "text-amber-300" : "text-mint-300")}>
+                    {selected.isOverdue ? t("board.dueLate") : selected.isNearEnd ? t("board.dueSoon") : t("board.dueOk")}
+                  </div>
+                </div>
                 {selected.isOverdue && (
                   <div className="flex items-center gap-2 rounded-xl border border-rose-400/20 bg-rose-500/[0.07] px-3.5 py-2.5 text-[12px] text-rose-200/80">
                     <CircleAlert size={14} /> {t("board.overdueNotice")}
+                  </div>
+                )}
+              </div>
+
+              {selected.comment && (
+                <div>
+                  <div className="kicker mb-2">{t("board.comment")}</div>
+                  <p className="text-[13px] leading-relaxed text-white/55 whitespace-pre-wrap">{selected.comment}</p>
+                </div>
+              )}
+
+              <div>
+                <div className="kicker mb-2">{t("board.evidence")}</div>
+                {(selected.evidence || []).length === 0 ? (
+                  <p className="text-[12px] text-white/35">{t("board.evidenceHint")}</p>
+                ) : (
+                  <div className="space-y-2">
+                    {(selected.evidence || []).map((ev, i) => (
+                      <a key={i} href={ev.url} target="_blank" rel="noreferrer" className="flex items-center justify-between gap-2 rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2 text-[11.5px] hover:border-brand-400/30">
+                        <span className="truncate text-white/75">{ev.name}</span>
+                        <span className="shrink-0 text-[10px] text-white/30">{ev.type === "file" ? "Ficheiro" : "Link"}</span>
+                      </a>
+                    ))}
                   </div>
                 )}
               </div>
@@ -810,24 +894,24 @@ export function ProjectBoardPage() {
                 <select
                   className="select"
                   value={selected.statusKey}
-                  onChange={(e) => {
-                    void moveTask(selected.id, e.target.value);
-                  }}
+                  onChange={(e) => { void moveTask(selected.id, e.target.value); }}
                 >
                   {statuses.map((status) => (
-                    <option key={status.key} value={status.key}>
-                      {statusName(status, lang)}
-                    </option>
+                    <option key={status.key} value={status.key}>{statusName(status, lang)}</option>
                   ))}
                 </select>
               </div>
             </div>
 
             {currentUserId && (
-              <div className="border-t border-white/[0.06] p-5">
+              <div className="border-t border-white/[0.06] p-5 space-y-2">
                 <button onClick={() => void selfAssign(selected.id)} className="btn-outline w-full">
                   <CheckCircle2 size={15} /> {t("board.assignToMe")}
                 </button>
+                <div className="grid grid-cols-2 gap-2">
+                  <button onClick={() => void moveTask(selected.id, "DONE")} className="btn-soft w-full">{t("board.markDone")}</button>
+                  <button onClick={() => void moveTask(selected.id, "ARCHIVED")} className="btn-ghost w-full">{t("board.markArchived")}</button>
+                </div>
               </div>
             )}
           </div>
@@ -887,21 +971,48 @@ export function ProjectBoardPage() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block">
-              <span className="label">{t("board.due")}</span>
-              <input className="input" type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
+              <span className="label">{t("board.startDate")}</span>
+              <input className="input" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} required />
             </label>
             <label className="block">
-              <span className="label">{t("board.assignee")}</span>
-              <select className="select" value={assigneeUserId} onChange={(e) => setAssigneeUserId(e.target.value)}>
-                <option value="">{t("board.notAssigned")}</option>
+              <span className="label">{t("board.endDate")}</span>
+              <input className="input" type="date" min={startDate || undefined} value={dueDate} onChange={(e) => setDueDate(e.target.value)} required />
+            </label>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="block">
+              <span className="label">{t("board.department")}</span>
+              <select className="select" value={departmentId} onChange={(e) => setDepartmentId(e.target.value)}>
+                <option value="">{t("projects.dept.none")}</option>
+                {(project as any)?.workspaceId && []}
+                {Array.from(new Map(members.filter(m=>m.departmentId && m.departmentName).map(m => [m.departmentId, m.departmentName])).entries()).map(([id, name]) => (
+                  <option key={String(id)} value={String(id)}>{String(name)}</option>
+                ))}
+              </select>
+            </label>
+            <label className="block">
+              <span className="label">{t("board.responsible")}</span>
+              <select className="select" value={responsibleUserId} onChange={(e) => setResponsibleUserId(e.target.value)}>
+                <option value="">{t("projects.resp.none")}</option>
                 {members.map((member) => (
-                  <option key={member.id} value={member.id}>
-                    {member.name}
-                  </option>
+                  <option key={member.id} value={member.id}>{member.name}</option>
                 ))}
               </select>
             </label>
           </div>
+
+          <label className="block">
+            <span className="label">{t("board.assignee")}</span>
+            <select className="select" value={assigneeUserId} onChange={(e) => setAssigneeUserId(e.target.value)}>
+              <option value="">{t("board.notAssigned")}</option>
+              {members.map((member) => (
+                <option key={member.id} value={member.id}>
+                  {member.name}
+                </option>
+              ))}
+            </select>
+          </label>
 
           <label className="block">
             <span className="label">
@@ -914,6 +1025,44 @@ export function ProjectBoardPage() {
               placeholder={t("projects.form.descPh")}
             />
           </label>
+
+          <label className="block">
+            <span className="label">{t("board.comment")} <span className="text-white/25">({t("common.optional")})</span></span>
+            <textarea className="input min-h-[70px] resize-none" value={comment} onChange={(e) => setComment(e.target.value)} placeholder={t("projects.form.commentPh")} />
+          </label>
+
+          <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <div className="text-[12.5px] font-medium text-white/80">{t("board.evidence")}</div>
+                <div className="mt-0.5 text-[11px] text-white/35">{t("board.evidenceHint")}</div>
+              </div>
+            </div>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              <input className="input" value={evName} onChange={(e)=>setEvName(e.target.value)} placeholder={t("board.evidenceName")} />
+              <input className="input" value={evUrl} onChange={(e)=>setEvUrl(e.target.value)} placeholder={t("board.evidenceUrl")} />
+            </div>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <button type="button" onClick={addEvidenceLink} className="btn-soft btn-sm">{t("board.addEvidenceLink")}</button>
+              <label className="btn-outline btn-sm cursor-pointer">
+                {t("board.addEvidenceFile")}
+                <input type="file" className="hidden" onChange={(e)=>{ const f=e.target.files?.[0]||null; void addEvidenceFile(f); e.currentTarget.value=''; }} />
+              </label>
+            </div>
+            {evidence.length > 0 && (
+              <div className="mt-3 space-y-2">
+                {evidence.map((ev, i) => (
+                  <div key={i} className="flex items-center justify-between gap-2 rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2 text-[11.5px]">
+                    <div className="min-w-0">
+                      <div className="truncate text-white/75">{ev.name}</div>
+                      <div className="truncate text-[10px] text-white/30">{ev.type === 'file' ? 'Ficheiro' : ev.url}</div>
+                    </div>
+                    <button type="button" onClick={()=>setEvidence(prev=>prev.filter((_,idx)=>idx!==i))} className="text-[10px] text-rose-300 hover:text-rose-200">{t("board.remove")}</button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </form>
       </Modal>
     </div>

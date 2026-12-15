@@ -68,7 +68,7 @@ export function NotificationsPage() {
   async function markAll() {
     setBusy(true);
     try {
-      await Promise.all(items.filter((n) => !n.readAt).map((n) => api.patch(`/api/v1/notifications/${n.id}/read`)));
+      await api.post("/api/v1/notifications/read-all");
       await load();
     } catch (e) {
       setError(e instanceof ApiRequestError ? e.message : "Falha ao marcar notificações");

@@ -9,8 +9,8 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 const STATUS_LABELS = {
-  pt: { BACKLOG: "Backlog", TODO: "A fazer", IN_PROGRESS: "Em progresso", IN_REVIEW: "Em revisão", DONE: "Concluído" },
-  en: { BACKLOG: "Backlog", TODO: "To do", IN_PROGRESS: "In progress", IN_REVIEW: "In review", DONE: "Done" },
+  pt: { BACKLOG: "Backlog", ASSIGNED: "Atribu?da", TODO: "Aberta", IN_PROGRESS: "Em andamento", IN_REVIEW: "Em revis?o", DONE: "Conclu?da", ARCHIVED: "Arquivada", OVERDUE: "Atrasada" },
+  en: { BACKLOG: "Backlog", ASSIGNED: "Assigned", TODO: "Open", IN_PROGRESS: "In progress", IN_REVIEW: "In review", DONE: "Completed", ARCHIVED: "Archived", OVERDUE: "Overdue" },
 } as const;
 
 const PRIORITY_LABELS = {
@@ -95,10 +95,13 @@ export function Badge({
 
 export const STATUS_TONE: Record<string, Tone> = {
   BACKLOG: "neutral",
+  ASSIGNED: "violet",
   TODO: "blue",
   IN_PROGRESS: "amber",
   IN_REVIEW: "violet",
   DONE: "green",
+  ARCHIVED: "neutral",
+  OVERDUE: "red",
 };
 
 export const PRIORITY_TONE: Record<string, Tone> = {

@@ -15,7 +15,10 @@ export class ApiRequestError extends Error {
 }
 
 const DEMO_MODE_KEY = "workplus_demo_mode";
+let sessionDemoFallback = false;
+
 export function isDemoMode() {
+  if (sessionDemoFallback) return true;
   try {
     return localStorage.getItem(DEMO_MODE_KEY) === "1";
   } catch {
@@ -23,11 +26,15 @@ export function isDemoMode() {
   }
 }
 export function setDemoMode(v: boolean) {
+  sessionDemoFallback = v;
   try {
     localStorage.setItem(DEMO_MODE_KEY, v ? "1" : "0");
   } catch {
     /* storage indisponível */
   }
+}
+export function clearSessionDemoFallback() {
+  sessionDemoFallback = false;
 }
 
 async function demoRequest<T>(path: string, init?: RequestInit): Promise<T> {
@@ -40,8 +47,14 @@ async function demoRequest<T>(path: string, init?: RequestInit): Promise<T> {
   }
 }
 
+function shouldFallbackToDemo(resStatus: number, contentType: string) {
+  if (!contentType.includes("application/json")) return true;
+  if (resStatus >= 500) return true; // backend quebrado/sem env/DB
+  return false;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  // Modo demo local (localStorage) quando ativado, ou fallback automático se API indisponível.
+  // Modo demo explícito (persistido) ou fallback automático de sessão.
   if (isDemoMode()) return demoRequest<T>(path, init);
 
   try {
@@ -52,19 +65,17 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     });
 
     const contentType = res.headers.get("content-type") ?? "";
-    // Sem API real (proxy devolve HTML/5xx) → ativa o modo demo e responde localmente.
-    if (!contentType.includes("application/json")) {
-      setDemoMode(true);
+    if (shouldFallbackToDemo(res.status, contentType)) {
+      // Fallback automático só para esta sessão (tenta backend de novo no próximo carregamento).
+      sessionDemoFallback = true;
       return demoRequest<T>(path, init);
     }
 
     const json = await res.json().catch(() => null);
     if (!json || !json.success) {
       const e = json?.error;
-      // Se a API real respondeu erro de servidor (ex.: DB/env não configurado em produção),
-      // ativa fallback demo para manter o produto utilizável.
       if (res.status >= 500) {
-        setDemoMode(true);
+        sessionDemoFallback = true;
         return demoRequest<T>(path, init);
       }
       throw new ApiRequestError(res.status, e?.code ?? "REQUEST_FAILED", e?.message ?? "O pedido falhou", e?.details);
@@ -72,8 +83,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     return json.data as T;
   } catch (e: any) {
     if (e instanceof ApiRequestError) throw e;
-    // Erro de rede → demo local.
-    setDemoMode(true);
+    // Erro de rede / backend indisponível -> fallback frontend-only.
+    sessionDemoFallback = true;
     return demoRequest<T>(path, init);
   }
 }

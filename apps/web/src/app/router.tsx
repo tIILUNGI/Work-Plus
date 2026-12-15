@@ -19,6 +19,7 @@ import { NotificationsPage } from "../pages/NotificationsPage";
 import { SettingsPage } from "../pages/SettingsPage";
 import { ReportsPage } from "../pages/ReportsPage";
 import { AiPage } from "../pages/AiPage";
+import { NotFoundPage } from "../pages/NotFoundPage";
 import { RequireAccess } from "../components/RequireAccess";
 
 export const router = createBrowserRouter([
@@ -48,5 +49,5 @@ export const router = createBrowserRouter([
       { path: "settings", element: <SettingsPage /> },
     ],
   },
-  { path: "*", element: <Navigate to="/" replace /> },
+  { path: "*", element: <NotFoundPage /> },
 ]);
