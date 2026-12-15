@@ -484,32 +484,32 @@ export function Modal({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-end justify-center p-0 sm:items-center sm:p-6">
-      <div className="absolute inset-0 bg-ink-950/80 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
+    <div className="fixed inset-0 z-[80] flex items-end justify-center overflow-y-auto p-0 sm:items-start sm:p-6">
+      <div className="fixed inset-0 bg-ink-950/80 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title}
         className={cn(
-          "relative w-full animate-rise rounded-t-3xl border border-white/10 bg-[var(--surface-2)] p-6 shadow-glow sm:rounded-3xl",
+          "relative my-0 flex w-full max-h-[calc(100dvh-1rem)] flex-col overflow-hidden animate-rise rounded-t-3xl border border-white/10 bg-[var(--surface-2)] shadow-glow sm:my-6 sm:max-h-[calc(100dvh-3rem)] sm:rounded-3xl",
           wide ? "max-w-2xl" : "max-w-md",
         )}
       >
-        <div className="flex items-start justify-between gap-4">
-          <div>
+        <div className="flex items-start justify-between gap-4 border-b border-white/[0.06] px-5 py-4 sm:px-6">
+          <div className="min-w-0">
             <h2 className="text-lg font-semibold text-white">{title}</h2>
             {description && <p className="mt-1 text-[13px] text-white/45">{description}</p>}
           </div>
           <button
             onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-white/40 transition hover:bg-white/[0.06] hover:text-white"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white/40 transition hover:bg-white/[0.06] hover:text-white"
             aria-label="Fechar"
           >
             <X size={16} />
           </button>
         </div>
-        <div className="mt-5">{children}</div>
-        {footer && <div className="mt-6 flex justify-end gap-2">{footer}</div>}
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6">{children}</div>
+        {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-white/[0.06] px-5 py-4 sm:px-6">{footer}</div>}
       </div>
     </div>
   );
