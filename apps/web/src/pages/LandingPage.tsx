@@ -638,7 +638,7 @@ export function LandingPage() {
           </div>
 
           <div className="mt-10 grid gap-5 lg:grid-cols-2 items-start">
-            <div data-reveal className="rounded-[28px] border border-paper-200 bg-white p-6 sm:p-7 shadow-[0_10px_30px_rgba(15,23,42,0.04)]">
+            <div data-reveal className="self-start h-fit rounded-[28px] border border-paper-200 bg-white p-6 sm:p-7 shadow-[0_10px_30px_rgba(15,23,42,0.04)]">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-iris-50 text-iris-600">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>
               </div>
