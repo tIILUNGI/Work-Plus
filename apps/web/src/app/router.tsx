@@ -19,6 +19,9 @@ import { NotificationsPage } from "../pages/NotificationsPage";
 import { SettingsPage } from "../pages/SettingsPage";
 import { ReportsPage } from "../pages/ReportsPage";
 import { AiPage } from "../pages/AiPage";
+import { NotesPage } from "../pages/NotesPage";
+import { MeetingsPage } from "../pages/MeetingsPage";
+import { MeetingRoomPage } from "../pages/MeetingRoomPage";
 import { NotFoundPage } from "../pages/NotFoundPage";
 import { RequireAccess } from "../components/RequireAccess";
 
@@ -29,6 +32,7 @@ export const router = createBrowserRouter([
   { path: "/register/business", element: <BusinessRegisterPage /> },
   { path: "/forgot-password", element: <ForgotPasswordPage /> },
   { path: "/accept-invite", element: <AcceptInvitePage /> },
+  { path: "/meet/:code", element: <MeetingRoomPage /> },
   {
     path: "/app",
     element: <AppShell />,
@@ -44,6 +48,8 @@ export const router = createBrowserRouter([
       { path: "communication", element: <RequireAccess allow="communication"><CommunicationPage /></RequireAccess> },
       { path: "chat", element: <RequireAccess allow="chat"><ChatPage /></RequireAccess> },
       { path: "notifications", element: <NotificationsPage /> },
+      { path: "notes", element: <NotesPage /> },
+      { path: "meetings", element: <MeetingsPage /> },
       { path: "reports", element: <RequireAccess allow="reports"><ReportsPage /></RequireAccess> },
       { path: "ai", element: <AiPage /> },
       { path: "settings", element: <SettingsPage /> },

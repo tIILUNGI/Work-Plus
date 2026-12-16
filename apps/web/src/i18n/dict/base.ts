@@ -8,6 +8,8 @@ const pt = {
   "nav.members": "Membros",
   "nav.notifications": "Notificações",
   "nav.reports": "Relatórios",
+  "nav.notes": "Anotações",
+  "nav.meetings": "Reuniões",
   "nav.ai": "IA",
   "nav.settings": "Definições",
   "nav.logout": "Terminar sessão",
@@ -132,7 +134,7 @@ const pt = {
 
 const en: typeof pt = {
   "nav.main": "Principal",
-  "nav.collab": "Colabora??o",
+  "nav.collab": "Collaboration",
   "nav.insights": "Análise",
   "nav.dashboard": "Dashboard",
   "nav.projects": "Projects",
@@ -140,6 +142,8 @@ const en: typeof pt = {
   "nav.members": "Members",
   "nav.notifications": "Notifications",
   "nav.reports": "Reports",
+  "nav.notes": "Notes",
+  "nav.meetings": "Meetings",
   "nav.ai": "AI",
   "nav.settings": "Settings",
   "nav.logout": "Log out",

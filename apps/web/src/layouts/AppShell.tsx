@@ -14,11 +14,13 @@ import {
   Menu,
   MessageCircle,
   Moon,
+  NotebookPen,
   Search,
   Settings,
   Sparkles,
   Sun,
   Users,
+  Video,
   X,
 } from "lucide-react";
 import { useAuthStore } from "../stores/auth";
@@ -42,9 +44,11 @@ const sectionDefs = [
     { to: "/app/members", labelKey: "nav.members", icon: Users, access: "members" as const },
     { to: "/app/communication", labelKey: "nav.communication", icon: Megaphone, access: "communication" as const },
     { to: "/app/chat", labelKey: "nav.chat", icon: MessageCircle, access: "chat" as const },
+    { to: "/app/meetings", labelKey: "nav.meetings", icon: Video, access: "all" as const },
     { to: "/app/notifications", labelKey: "nav.notifications", icon: Bell, access: "all" as const },
   ]},
   { labelKey: "nav.insights", items: [
+    { to: "/app/notes", labelKey: "nav.notes", icon: NotebookPen, access: "all" as const },
     { to: "/app/reports", labelKey: "nav.reports", icon: BarChart3, access: "reports" as const },
     { to: "/app/ai", labelKey: "nav.ai", icon: Sparkles, access: "ai" as const },
   ]},
