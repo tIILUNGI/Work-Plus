@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -431,13 +431,32 @@ function QuoteCard({ quote, index }: { quote: (typeof QUOTES_BASE)[number]; inde
 export function LandingPage() {
   useReveal();
   const { t } = useT();
+  const nav = useNavigate();
   const lang = usePrefs((st) => st.lang);
   const setLang = usePrefs((st) => st.setLang);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [quickMeetingTitle, setQuickMeetingTitle] = useState("");
+  const [quickMeetingName, setQuickMeetingName] = useState("");
   const scroller = useRef<HTMLDivElement>(null);
 
   function scrollQuotes(dir: 1 | -1) {
     scroller.current?.scrollBy({ left: dir * 320, behavior: "smooth" });
+  }
+
+  function createQuickMeeting(e: React.FormEvent) {
+    e.preventDefault();
+    const title = quickMeetingTitle.trim() || "Reunião rápida";
+    const code = Math.random().toString(36).slice(2, 8) + "-" + Math.random().toString(36).slice(2, 6);
+    const meeting = { id: Math.random().toString(36).slice(2), code, title, description: "Reunião criada pela landing page (plano grátis).", scheduledAt: null, createdAt: new Date().toISOString(), guest: true, maxParticipants: 4 };
+    try {
+      const raw = localStorage.getItem("workplus_guest_meetings_v1");
+      const list = raw ? JSON.parse(raw) : [];
+      list.unshift(meeting);
+      localStorage.setItem("workplus_guest_meetings_v1", JSON.stringify(list));
+      localStorage.setItem(`workplus_meeting_owner_${code}`, "1");
+    } catch {}
+    if (quickMeetingName.trim()) localStorage.setItem("workplus_display_name", quickMeetingName.trim());
+    nav(`/meet/${code}`);
   }
 
   return (
@@ -646,15 +665,20 @@ export function LandingPage() {
                 Crie uma reunião dentro do WORK+ e partilhe o link. Quem recebe entra na sala pelo navegador, sem precisar de login.
               </p>
               <div className="mt-5 flex flex-wrap gap-2">
-                {["Link partilhável", "Sem login para convidados", "Vídeo no navegador", "Simples e rápido"].map((x) => (
+                {["Link partilhável", "Sem login para convidados", "Vídeo no navegador", "Plano grátis: até 4 pessoas"].map((x) => (
                   <span key={x} className="rounded-full bg-white/10 px-3 py-1 text-[11px] font-medium text-white/80">{x}</span>
                 ))}
               </div>
-              <div className="mt-6">
-                <Link to="/app/meetings" className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-[12px] font-semibold text-[#101a34] transition hover:bg-white/90">
-                  Criar reunião <ArrowRight size={14} />
-                </Link>
-              </div>
+
+              <form onSubmit={createQuickMeeting} className="mt-6 space-y-3 rounded-2xl bg-white/[0.06] border border-white/10 p-4">
+                <div className="text-[12px] font-medium text-white/85">Criar reunião grátis (sem login)</div>
+                <input value={quickMeetingTitle} onChange={(e)=>setQuickMeetingTitle(e.target.value)} placeholder="Título da reunião" className="w-full rounded-xl border border-white/10 bg-white/[0.06] px-3.5 py-2.5 text-[13px] text-white placeholder:text-white/30 outline-none focus:border-white/25" />
+                <input value={quickMeetingName} onChange={(e)=>setQuickMeetingName(e.target.value)} placeholder="O seu nome (opcional)" className="w-full rounded-xl border border-white/10 bg-white/[0.06] px-3.5 py-2.5 text-[13px] text-white placeholder:text-white/30 outline-none focus:border-white/25" />
+                <button type="submit" className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-[12px] font-semibold text-[#101a34] transition hover:bg-white/90">
+                  Criar reunião e entrar <ArrowRight size={14} />
+                </button>
+                <p className="text-[10.5px] text-white/45">Sem conta: funcionalidades reduzidas. Crie conta para acesso completo.</p>
+              </form>
             </div>
           </div>
         </div>

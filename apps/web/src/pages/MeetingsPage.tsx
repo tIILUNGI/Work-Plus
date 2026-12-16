@@ -23,6 +23,7 @@ export function MeetingsPage() {
     if (!ws || !title.trim()) return;
     try {
       const m = await api.post<Meeting>(`/api/v1/workspaces/${ws.id}/meetings`, { title: title.trim(), description: description.trim(), scheduledAt: scheduledAt || null });
+      try { localStorage.setItem(`workplus_meeting_owner_${m.code}`, "1"); } catch {}
       setItems((prev) => [m, ...prev]);
       setTitle(""); setDescription(""); setScheduledAt(""); setOpen(false);
     } catch (e) { setError(e instanceof ApiRequestError ? e.message : "Falha ao criar reunião"); }
