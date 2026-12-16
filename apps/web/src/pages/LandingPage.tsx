@@ -662,22 +662,24 @@ export function LandingPage() {
               </div>
               <h3 className="mt-5 text-[20px] font-semibold tracking-[-0.02em]">Sala de reuniões</h3>
               <p className="mt-2 text-[13px] leading-[1.8] text-white/70">
-                Crie uma reunião dentro do WORK+ e partilhe o link. Quem recebe entra na sala pelo navegador, sem precisar de login.
+                Crie uma reunião e partilhe o link. Quem recebe entra pelo navegador, sem login.
               </p>
-              <div className="mt-5 flex flex-wrap gap-2">
-                {["Link partilhável", "Sem login para convidados", "Vídeo no navegador", "Plano grátis: até 4 pessoas"].map((x) => (
+              <div className="mt-4 flex flex-wrap gap-2">
+                {["Link partilhável", "Sem login", "Plano grátis: até 4 pessoas"].map((x) => (
                   <span key={x} className="rounded-full bg-white/10 px-3 py-1 text-[11px] font-medium text-white/80">{x}</span>
                 ))}
               </div>
 
-              <form onSubmit={createQuickMeeting} className="mt-6 space-y-3 rounded-2xl bg-white/[0.06] border border-white/10 p-4">
+              <form onSubmit={createQuickMeeting} className="mt-5 flex flex-col gap-2.5 rounded-2xl bg-white/[0.06] border border-white/10 p-4">
                 <div className="text-[12px] font-medium text-white/85">Criar reunião grátis (sem login)</div>
-                <input value={quickMeetingTitle} onChange={(e)=>setQuickMeetingTitle(e.target.value)} placeholder="Título da reunião" className="w-full rounded-xl border border-white/10 bg-white/[0.06] px-3.5 py-2.5 text-[13px] text-white placeholder:text-white/30 outline-none focus:border-white/25" />
-                <input value={quickMeetingName} onChange={(e)=>setQuickMeetingName(e.target.value)} placeholder="O seu nome (opcional)" className="w-full rounded-xl border border-white/10 bg-white/[0.06] px-3.5 py-2.5 text-[13px] text-white placeholder:text-white/30 outline-none focus:border-white/25" />
+                <div className="grid gap-2.5 sm:grid-cols-2">
+                  <input value={quickMeetingTitle} onChange={(e)=>setQuickMeetingTitle(e.target.value)} placeholder="Título da reunião" className="w-full rounded-xl border border-white/10 bg-white/[0.06] px-3.5 py-2.5 text-[13px] text-white placeholder:text-white/30 outline-none focus:border-white/25" />
+                  <input value={quickMeetingName} onChange={(e)=>setQuickMeetingName(e.target.value)} placeholder="O seu nome (opcional)" className="w-full rounded-xl border border-white/10 bg-white/[0.06] px-3.5 py-2.5 text-[13px] text-white placeholder:text-white/30 outline-none focus:border-white/25" />
+                </div>
                 <button type="submit" className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-[12px] font-semibold text-[#101a34] transition hover:bg-white/90">
                   Criar reunião e entrar <ArrowRight size={14} />
                 </button>
-                <p className="text-[10.5px] text-white/45">Sem conta: funcionalidades reduzidas. Crie conta para acesso completo.</p>
+                <p className="text-[10.5px] text-white/45">Sem conta: recursos reduzidos. Crie conta para acesso completo.</p>
               </form>
             </div>
           </div>
