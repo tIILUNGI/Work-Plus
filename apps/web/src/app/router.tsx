@@ -50,6 +50,7 @@ export const router = createBrowserRouter([
       { path: "notifications", element: <NotificationsPage /> },
       { path: "notes", element: <NotesPage /> },
       { path: "meetings", element: <MeetingsPage /> },
+      { path: "meetings/:code", element: <MeetingRoomPage /> },
       { path: "reports", element: <RequireAccess allow="reports"><ReportsPage /></RequireAccess> },
       { path: "ai", element: <AiPage /> },
       { path: "settings", element: <SettingsPage /> },

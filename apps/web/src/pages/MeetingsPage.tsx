@@ -54,7 +54,8 @@ export function MeetingsPage() {
                 <div className="mt-1 truncate text-[12px] text-white/70">{linkFor(m)}</div>
               </div>
               <div className="mt-4 flex flex-wrap gap-2">
-                <a href={`/meet/${m.code}`} target="_blank" rel="noreferrer" className="btn-primary btn-sm"><ExternalLink size={14}/>Entrar</a>
+                <a href={`/app/meetings/${m.code}`} className="btn-primary btn-sm"><Video size={14}/>Entrar</a>
+                <a href={`/meet/${m.code}`} target="_blank" rel="noreferrer" className="btn-outline btn-sm"><ExternalLink size={14}/>Abrir noutra aba</a>
                 <button onClick={()=>void copy(m)} className="btn-outline btn-sm"><Copy size={14}/>{copied===m.id?"Copiado":"Copiar link"}</button>
                 <button onClick={()=>void remove(m.id)} className="btn-ghost btn-sm text-rose-300"><Trash2 size={14}/></button>
               </div>
