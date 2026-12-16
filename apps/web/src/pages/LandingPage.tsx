@@ -614,7 +614,12 @@ export function LandingPage() {
               <p className="mt-5 max-w-[430px] text-[13.5px] leading-[1.85] text-slateink-500">
                 {t("landing.calendar.body")}
               </p>
-              <CircleArrow to="/app/dashboard" label={t("landing.calendar.cta")} />
+              <div className="mt-4 flex flex-wrap gap-2">
+                {["Google Calendar", "Apple Calendar", "Outlook", "ICS pessoal"].map((x) => (
+                  <span key={x} className="rounded-full bg-paper-100 px-3 py-1 text-[11px] font-medium text-slateink-600">{x}</span>
+                ))}
+              </div>
+              <CircleArrow to="/app/calendar" label={t("landing.calendar.cta")} />
             </div>
             <div data-reveal data-delay="1">
               <CalendarCard />
