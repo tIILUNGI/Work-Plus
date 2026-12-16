@@ -16,7 +16,7 @@ import {
   getWorkspaceAnalytics,
 } from "../../packages/domain/src/index";
 import { z } from "zod";
-import { getDb, notifications } from "../../packages/database/src/index";
+import { getDb, notifications, notes, meetings } from "../../packages/database/src/index";
 import { and, desc, eq } from "drizzle-orm";
 import { runWorkspaceAi, isAiConfigured } from "../../packages/ai/src/index";
 import type { WorkspaceAiSnapshot } from "../../packages/ai/src/index";
@@ -94,6 +94,55 @@ app.get("/tasks/:id/activity", async (c) => { const s = await requireAuth(c); co
 // My tasks / analytics
 app.get("/workspaces/:workspaceId/my-tasks", async (c) => { const s = await requireAuth(c); return c.json(ok(await listMyTasks(s.user.id, c.req.param("workspaceId")))); });
 app.get("/workspaces/:workspaceId/analytics", async (c) => { const s = await requireAuth(c); return c.json(ok(await getWorkspaceAnalytics(s.user.id, c.req.param("workspaceId")))); });
+
+// Notes
+app.get("/workspaces/:workspaceId/notes", async (c) => {
+  const s = await requireAuth(c); const wsId = c.req.param("workspaceId"); const db = getDb();
+  return c.json(ok(await db.select().from(notes).where(eq(notes.workspaceId, wsId)).orderBy(desc(notes.updatedAt))));
+});
+app.post("/workspaces/:workspaceId/notes", async (c) => {
+  const s = await requireAuth(c); const wsId = c.req.param("workspaceId"); const db = getDb();
+  const body = await parseBody(c, z.object({ title: z.string().min(1).max(200), content: z.string().max(50000).optional() }));
+  const [row] = await db.insert(notes).values({ workspaceId: wsId, authorUserId: s.user.id, title: body.title, content: body.content ?? "" }).returning();
+  return c.json(ok(row), 201);
+});
+app.patch("/workspaces/:workspaceId/notes/:noteId", async (c) => {
+  const s = await requireAuth(c); const wsId = c.req.param("workspaceId"); const noteId = c.req.param("noteId"); const db = getDb();
+  const body = await parseBody(c, z.object({ title: z.string().min(1).max(200).optional(), content: z.string().max(50000).optional() }));
+  const [row] = await db.update(notes).set({ ...body, updatedAt: new Date() }).where(and(eq(notes.id, noteId), eq(notes.workspaceId, wsId))).returning();
+  if (!row) throw Errors.notFound("Nota n?o encontrada");
+  return c.json(ok(row));
+});
+app.delete("/workspaces/:workspaceId/notes/:noteId", async (c) => {
+  const s = await requireAuth(c); const wsId = c.req.param("workspaceId"); const noteId = c.req.param("noteId"); const db = getDb();
+  await db.delete(notes).where(and(eq(notes.id, noteId), eq(notes.workspaceId, wsId)));
+  return c.json(ok({ deleted: true }));
+});
+
+// Meetings
+app.get("/workspaces/:workspaceId/meetings", async (c) => {
+  const s = await requireAuth(c); const wsId = c.req.param("workspaceId"); const db = getDb();
+  return c.json(ok(await db.select().from(meetings).where(eq(meetings.workspaceId, wsId)).orderBy(desc(meetings.createdAt))));
+});
+app.post("/workspaces/:workspaceId/meetings", async (c) => {
+  const s = await requireAuth(c); const wsId = c.req.param("workspaceId"); const db = getDb();
+  const body = await parseBody(c, z.object({ title: z.string().min(1).max(200), description: z.string().max(2000).optional(), scheduledAt: z.string().nullable().optional() }));
+  const code = Math.random().toString(36).slice(2,8) + "-" + Math.random().toString(36).slice(2,6);
+  const [row] = await db.insert(meetings).values({ workspaceId: wsId, code, title: body.title, description: body.description ?? "", scheduledAt: body.scheduledAt ? new Date(body.scheduledAt) : null, createdByUserId: s.user.id }).returning();
+  return c.json(ok(row), 201);
+});
+app.delete("/workspaces/:workspaceId/meetings/:meetingId", async (c) => {
+  const s = await requireAuth(c); const wsId = c.req.param("workspaceId"); const meetingId = c.req.param("meetingId"); const db = getDb();
+  await db.delete(meetings).where(and(eq(meetings.id, meetingId), eq(meetings.workspaceId, wsId)));
+  return c.json(ok({ deleted: true }));
+});
+// Public meeting lookup (no auth) - allows joining by link
+app.get("/meetings/code/:code", async (c) => {
+  const db = getDb(); const code = c.req.param("code");
+  const [row] = await db.select().from(meetings).where(eq(meetings.code, code)).limit(1);
+  if (!row) throw Errors.notFound("Reuni?o n?o encontrada");
+  return c.json(ok({ code: row.code, title: row.title, description: row.description, scheduledAt: row.scheduledAt }));
+});
 
 // AI (Netlify AI Gateway)
 const rateHits = new Map<string, { count: number; resetAt: number }>();

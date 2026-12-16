@@ -98,7 +98,7 @@ function seed() {
  */
 function upgrade(db: Any) {
   let changed = false;
-  for (const key of ["companyProfiles", "departments", "announcements", "announcementComments", "invitations", "chats", "chatMessages"]) {
+  for (const key of ["companyProfiles", "departments", "announcements", "announcementComments", "invitations", "chats", "chatMessages", "notes", "meetings"]) {
     if (!Array.isArray(db[key])) { db[key] = []; changed = true; }
   }
   if (!Array.isArray(db.notifications)) { db.notifications = []; changed = true; }
@@ -713,6 +713,43 @@ export async function mockRequest<T>(path: string, init?: RequestInit): Promise<
   if (p==="/notifications" && method==="GET") { ensureDueNotifications(db); save(db); return ok(db.notifications.filter((n:Any)=>n.userId===u?.id).sort((a:Any,b:Any)=>String(b.createdAt).localeCompare(String(a.createdAt)))); }
   if (p==="/notifications/read-all" && method==="POST") { for (const n of db.notifications.filter((n:Any)=>n.userId===u?.id && !n.readAt)) n.readAt=now(); save(db); return ok({ok:true}); }
   if (seg[0]==="notifications" && seg[2]==="read") { const n=db.notifications.find((x:Any)=>x.id===seg[1]); if(n) n.readAt=now(); save(db); return ok({read:true}); }
+
+  
+  // notes
+  if (seg[0]==="workspaces" && seg[2]==="notes" && seg.length===3 && method==="GET") {
+    return ok((db.notes||[]).filter((n:Any)=>n.workspaceId===seg[1]).sort((a:Any,b:Any)=>String(b.updatedAt).localeCompare(String(a.updatedAt))));
+  }
+  if (seg[0]==="workspaces" && seg[2]==="notes" && seg.length===3 && method==="POST") {
+    const note = { id: uid(), workspaceId: seg[1], authorUserId: uidMe, title: body.title || "Sem título", content: body.content || "", createdAt: now(), updatedAt: now() };
+    db.notes.push(note); save(db); return ok(note);
+  }
+  if (seg[0]==="workspaces" && seg[2]==="notes" && seg.length===4 && method==="PATCH") {
+    const n = (db.notes||[]).find((x:Any)=>x.workspaceId===seg[1] && x.id===seg[3]);
+    if(!n) err("Nota não encontrada");
+    Object.assign(n, { title: body.title ?? n.title, content: body.content ?? n.content, updatedAt: now() });
+    save(db); return ok(n);
+  }
+  if (seg[0]==="workspaces" && seg[2]==="notes" && seg.length===4 && method==="DELETE") {
+    db.notes = (db.notes||[]).filter((x:Any)=>!(x.workspaceId===seg[1] && x.id===seg[3])); save(db); return ok({deleted:true});
+  }
+
+  // meetings
+  if (seg[0]==="workspaces" && seg[2]==="meetings" && seg.length===3 && method==="GET") {
+    return ok((db.meetings||[]).filter((m:Any)=>m.workspaceId===seg[1]).sort((a:Any,b:Any)=>String(b.createdAt).localeCompare(String(a.createdAt))));
+  }
+  if (seg[0]==="workspaces" && seg[2]==="meetings" && seg.length===3 && method==="POST") {
+    const meeting = { id: uid(), workspaceId: seg[1], code: Math.random().toString(36).slice(2,8)+"-"+Math.random().toString(36).slice(2,6), title: body.title || "Reunião", description: body.description || "", scheduledAt: body.scheduledAt || null, createdByUserId: uidMe, createdAt: now() };
+    db.meetings.push(meeting); save(db); return ok(meeting);
+  }
+  if (seg[0]==="workspaces" && seg[2]==="meetings" && seg.length===4 && method==="DELETE") {
+    db.meetings = (db.meetings||[]).filter((x:Any)=>!(x.workspaceId===seg[1] && x.id===seg[3])); save(db); return ok({deleted:true});
+  }
+  // public meeting by code (no auth needed in real API; here mock works too)
+  if (seg[0]==="meetings" && seg[1]==="code" && seg[2] && method==="GET") {
+    const meeting = (db.meetings||[]).find((m:Any)=>m.code===seg[2]);
+    if(!meeting) err("Reunião não encontrada");
+    return ok({ code: meeting.code, title: meeting.title, description: meeting.description, scheduledAt: meeting.scheduledAt });
+  }
 
   err(`Mock: rota não implementada ${method} ${p}`);
   return undefined as T;

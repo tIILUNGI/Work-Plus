@@ -5,3 +5,5 @@ export * from "./audit";
 export * from "./projects";
 export * from "./tasks";
 export * from "./collaboration";
+
+export * from "./insights";

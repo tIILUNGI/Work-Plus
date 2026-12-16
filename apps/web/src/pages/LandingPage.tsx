@@ -604,6 +604,62 @@ export function LandingPage() {
         </div>
       </section>
 
+      {/* --------------------------- NEW FEATURES --------------------------- */}
+      <section className="pb-20 pt-4 sm:pb-24">
+        <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
+          <div data-reveal className="max-w-[620px]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-iris-500">Novas funcionalidades</p>
+            <h2 className="mt-3 text-[clamp(30px,3.4vw,46px)] font-bold leading-[1.06] tracking-[-0.04em] text-slateink-900">
+              Mais do que tarefas.
+              <br />Reuniões e insights no mesmo lugar.
+            </h2>
+            <p className="mt-4 text-[13.5px] leading-[1.85] text-slateink-500">
+              Registe anotações de reuniões e transforme-as em relatórios e métricas. Crie salas de reunião e partilhe um link — qualquer pessoa entra sem login.
+            </p>
+          </div>
+
+          <div className="mt-10 grid gap-5 lg:grid-cols-2">
+            <div data-reveal className="rounded-[28px] border border-paper-200 bg-white p-6 sm:p-7 shadow-[0_10px_30px_rgba(15,23,42,0.04)]">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-iris-50 text-iris-600">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>
+              </div>
+              <h3 className="mt-5 text-[20px] font-semibold tracking-[-0.02em] text-slateink-900">Anotações → Relatórios</h3>
+              <p className="mt-2 text-[13px] leading-[1.8] text-slateink-500">
+                Escreva ou importe anotações de reuniões. O WORK+ extrai itens de ação, datas, pessoas e métricas, e gera um relatório pronto para exportar.
+              </p>
+              <div className="mt-5 flex flex-wrap gap-2">
+                {["Resumo automático", "Itens de ação", "Exportar CSV", "Exportar PDF"].map((x) => (
+                  <span key={x} className="rounded-full bg-paper-100 px-3 py-1 text-[11px] font-medium text-slateink-600">{x}</span>
+                ))}
+              </div>
+              <div className="mt-6">
+                <CircleArrow to="/app/notes" label="Ver anotações" />
+              </div>
+            </div>
+
+            <div data-reveal data-delay="1" className="rounded-[28px] border border-paper-200 bg-gradient-to-br from-[#101a34] to-[#1a2a55] p-6 sm:p-7 text-white shadow-[0_18px_40px_rgba(15,23,42,0.16)]">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-white">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2" ry="2"/></svg>
+              </div>
+              <h3 className="mt-5 text-[20px] font-semibold tracking-[-0.02em]">Sala de reuniões</h3>
+              <p className="mt-2 text-[13px] leading-[1.8] text-white/70">
+                Crie uma reunião dentro do WORK+ e partilhe o link. Quem recebe entra na sala pelo navegador, sem precisar de login.
+              </p>
+              <div className="mt-5 flex flex-wrap gap-2">
+                {["Link partilhável", "Sem login para convidados", "Vídeo no navegador", "Simples e rápido"].map((x) => (
+                  <span key={x} className="rounded-full bg-white/10 px-3 py-1 text-[11px] font-medium text-white/80">{x}</span>
+                ))}
+              </div>
+              <div className="mt-6">
+                <Link to="/app/meetings" className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-[12px] font-semibold text-[#101a34] transition hover:bg-white/90">
+                  Criar reunião <ArrowRight size={14} />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* --------------------------- TESTIMONIALS --------------------------- */}
       <section id="opinioes" className="bg-white py-20 sm:py-24">
         <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
