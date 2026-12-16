@@ -10,6 +10,7 @@ import { DashboardPage } from "../pages/DashboardPage";
 import { ProjectsPage } from "../pages/ProjectsPage";
 import { ProjectBoardPage } from "../pages/ProjectBoardPage";
 import { MyTasksPage } from "../pages/MyTasksPage";
+import { CalendarPage } from "../pages/CalendarPage";
 import { MembersPage } from "../pages/MembersPage";
 import { CompanyPage } from "../pages/CompanyPage";
 import { CompanySetupPage } from "../pages/CompanySetupPage";
@@ -42,6 +43,7 @@ export const router = createBrowserRouter([
       { path: "projects", element: <ProjectsPage /> },
       { path: "projects/:projectId", element: <ProjectBoardPage /> },
       { path: "my-tasks", element: <MyTasksPage /> },
+      { path: "calendar", element: <CalendarPage /> },
       { path: "members", element: <RequireAccess allow="members"><MembersPage /></RequireAccess> },
       { path: "company", element: <RequireAccess allow="company"><CompanyPage /></RequireAccess> },
       { path: "company/setup", element: <RequireAccess allow="companySetup"><CompanySetupPage /></RequireAccess> },

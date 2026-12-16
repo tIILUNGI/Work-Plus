@@ -4,6 +4,7 @@ import {
   BarChart3,
   Bell,
   Building2,
+  CalendarDays,
   ChevronRight,
   Command,
   FolderKanban,
@@ -38,6 +39,7 @@ const sectionDefs = [
     { to: "/app/dashboard", labelKey: "nav.dashboard", icon: LayoutDashboard, access: "all" as const },
     { to: "/app/projects", labelKey: "nav.projects", icon: FolderKanban, access: "all" as const },
     { to: "/app/my-tasks", labelKey: "nav.myTasks", icon: ListChecks, access: "all" as const },
+    { to: "/app/calendar", labelKey: "nav.calendar", icon: CalendarDays, access: "all" as const },
   ]},
   { labelKey: "nav.collab", items: [
     { to: "/app/company", labelKey: "nav.company", icon: Building2, access: "company" as const },
