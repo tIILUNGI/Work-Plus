@@ -1,5 +1,6 @@
 import { pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
-import { workspaces, users } from "./tenancy";
+import { workspaces } from "./tenancy";
+import { users } from "./identity";
 
 export const notes = pgTable("notes", {
   id: uuid("id").defaultRandom().primaryKey(),
