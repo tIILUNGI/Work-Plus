@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { Copy, ExternalLink, Plus, Trash2, Video, Link2 } from "lucide-react";
 import { useAuthStore } from "../stores/auth";
 import { api, ApiRequestError } from "../services/api";
@@ -54,7 +55,7 @@ export function MeetingsPage() {
                 <div className="mt-1 truncate text-[12px] text-white/70">{linkFor(m)}</div>
               </div>
               <div className="mt-4 flex flex-wrap gap-2">
-                <a href={`/app/meetings/${m.code}`} className="btn-primary btn-sm"><Video size={14}/>Entrar</a>
+                <Link to={`/app/meetings/${m.code}`} className="btn-primary btn-sm"><Video size={14}/>Entrar</Link>
                 <a href={`/meet/${m.code}`} target="_blank" rel="noreferrer" className="btn-outline btn-sm"><ExternalLink size={14}/>Abrir noutra aba</a>
                 <button onClick={()=>void copy(m)} className="btn-outline btn-sm"><Copy size={14}/>{copied===m.id?"Copiado":"Copiar link"}</button>
                 <button onClick={()=>void remove(m.id)} className="btn-ghost btn-sm text-rose-300"><Trash2 size={14}/></button>
